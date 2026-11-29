@@ -30,7 +30,7 @@ and only involves a person when it matters.
    why the forecast looks the way it does (for example low wind and a shallow mixing layer). The
    Reviewer checks every claim against the numbers, makes sure forecasts are labelled as
    forecasts with their typical error, and sends unsupported claims back, at most twice.
-5. **Action.** The Advisor turns the findings into one clear action. Every day at 07:30 UTC a
+5. **Action.** The Advisor turns the findings into one clear action. Every day at 08:00 London time a
    Copilot Studio Recurrence trigger starts the Coordinator by itself, with nobody asking. If
    today or tomorrow is forecast Serious, it drafts an early warning and sends it for a person to
    approve before it goes out by email. Anyone can also ask the agent at any time.

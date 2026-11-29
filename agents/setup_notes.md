@@ -10,7 +10,7 @@ Topics, Activity, Evaluation, Monitor, Channels, plus a "Test your agent" chat p
 - [x] Can Copilot Studio run our Python? No, not as an uploaded script. The Python runs in
       GitHub Actions and the agent reads its output through the REST API tool.
 - [x] Can a run be scheduled daily? Yes, both sides: GitHub Actions runs the Python at 06:00 and
-      12:00 UTC, and a Recurrence trigger in Copilot Studio runs the Coordinator at 07:30 UTC.
+      12:00 UTC, and a Recurrence trigger in Copilot Studio runs the Coordinator at 08:00 London time.
 - [x] Which model is available (ChatGPT)?
 - [ ] How does the result get out to the Streamlit page?
 - [ ] Is code interpreter (Prompt tool setting) allowed on the school account? Optional, for charts.
@@ -36,7 +36,7 @@ said "linked to" throughout, but it wrote long numbered paragraphs instead of th
 | Item | Setting |
 | --- | --- |
 | Where | Coordinator > Overview > Triggers > Add trigger > Recurrence |
-| Schedule | Every 1 day at 07:30, time zone (UTC) Coordinated Universal Time |
+| Schedule | Interval 1, frequency Day, time zone (UTC+00:00) Dublin, Edinburgh, Lisbon, London, at hour 8, minute 0 ("Runs at 8:00 every day"). Set in Power Automate: trigger > Edit in Power Automate > Recurrence > Parameters. London time, so it stays 2 hours after the 06:00 UTC GitHub run in winter and 1 hour in summer |
 | Payload | `DAILY CHECK: Run the daily London air quality check now. Call GetDailySummary, GetSummaryReport and GetAirQualityForecast, follow every step in your instructions, and send an early warning for approval only if today or tomorrow is forecast Serious. Nobody is reading this conversation, so do not ask questions.` |
 | Needs | Generative orchestration on; the agent published (the trigger does nothing until then) |
 | Credentials | Triggers run with the maker's (PercyAbs's) connections, including Outlook in the alert flow |

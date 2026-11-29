@@ -1,6 +1,6 @@
 # Send Air Quality Alert (agent flow, owner: PercyAbs)
 
-The coordinator calls this only during the scheduled **DAILY CHECK** (Recurrence trigger, 07:30 UTC), and only when today or tomorrow is **forecast** Serious (an early warning). Chat questions never call it, so the approver gets at most one alert a day. A person must approve before any email goes out.
+The coordinator calls this only during the scheduled **DAILY CHECK** (Recurrence trigger, 08:00 London time), and only when today or tomorrow is **forecast** Serious (an early warning). Chat questions never call it, so the approver gets at most one alert a day. A person must approve before any email goes out.
 Based on Microsoft Learn: "Request information from human review in agent flows" and "Agent flows
 overview". Screen names may differ slightly in the school's Copilot Studio.
 
