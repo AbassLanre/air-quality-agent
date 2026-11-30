@@ -1,6 +1,6 @@
 # Advisor agent instructions (to write, owner: Precious)
 
-Agreed brief:
+sample brief:
 
 - Receives: the reviewed (approved) findings, and the Coordinator's three levels: yesterday
   (measured), today and tomorrow (forecast), each with its deciding figure and, for forecasts,
@@ -16,6 +16,10 @@ Agreed brief:
   - State confidence as high, medium or low. Suggested rule: lower it when the forecast day's
     typical error is large compared with the gap to the next level, when sites are missing, or
     when a forecast note warns about data
+  - Write the action for a member of the public: one short sentence, everyday words, no
+    jargon or column names. It is copied word for word into the alert email. Example: "If you
+    have asthma or a heart or lung condition, consider shorter or gentler outdoor activity on
+    2 December, especially near busy roads."
   - Answer format the Coordinator expects: `Action: <one sentence>` then
     `Confidence: <high, medium or low> - <one short reason>`
 

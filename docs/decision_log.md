@@ -49,3 +49,7 @@
 | 2026-11-28 | Early warnings only from the daily check, never from chat | Stops the approver getting a duplicate alert every time someone asks about a Serious day | PercyAbs |
 | 2026-11-29 | Daily check moved to 08:00 London time (was planned for 07:30 UTC); tested by hand and the automated run completed | The Recurrence trigger is set in London time, which keeps it at least an hour after the 06:00 UTC GitHub run in both winter and summer | PercyAbs |
 | 2026-11-29 | Coordinator must reply only in the answer format, never ask questions, and say when the Advisor gave no action | In testing it added a free-text summary and asked "if you meant tomorrow in a more personal sense, what's worrying you?" | PercyAbs |
+| 2026-11-29 | Alert approver is PercyAbs only | One clearly accountable person for any health-related message | PercyAbs |
+| 2026-11-29 | Approved alerts go to the 5 team members' university emails | They stand in for the real audience; nothing leaves the university (ethics) | PercyAbs |
+| 2026-11-29 | Approver can approve, reject or edit the text; unanswered requests expire after 10 hours | A human can fix wording before it goes out; a warning approved late in the day would be stale | PercyAbs |
+| 2026-11-30 | Alert emails written for a member of the public, one idea per line; figures kept in a final "Details for staff" line | The audience is the public, not analysts; the figures stay so the alert can be checked | PercyAbs |

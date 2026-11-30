@@ -1,0 +1,9 @@
+city,made_on,based_on_date,target_date,lead_days,pollutant,predicted_ugm3,typical_error_ugm3,persistence_error_ugm3,predicted_percentile,likely_level,forecast_wind_kmh,forecast_rain_mm,forecast_temp_c,forecast_mixing_height_m,note
+London,2026-12-02,2026-12-01,2026-12-02,1,NO2,54.9,3.9,6.0,96,Serious,5.1,0.0,1.2,210,
+London,2026-12-02,2026-12-01,2026-12-02,1,PM2.5,28.7,4.2,4.0,94,Serious,5.1,0.0,1.2,210,in the backtest this model did not beat the simple guess
+London,2026-12-02,2026-12-01,2026-12-02,1,PM10,38.2,5.3,5.9,89,Elevated,5.1,0.0,1.2,210,
+London,2026-12-02,2026-12-01,2026-12-02,1,O3,14.0,8.1,9.4,4,Normal,5.1,0.0,1.2,210,
+London,2026-12-02,2026-12-01,2026-12-03,2,NO2,47.3,4.3,7.7,92,Serious,9.8,1.2,3.4,420,
+London,2026-12-02,2026-12-01,2026-12-03,2,PM2.5,22.4,5.4,5.7,86,Elevated,9.8,1.2,3.4,420,
+London,2026-12-02,2026-12-01,2026-12-03,2,PM10,31.5,6.7,7.6,80,Elevated,9.8,1.2,3.4,420,
+London,2026-12-02,2026-12-01,2026-12-03,2,O3,20.8,10.3,13.2,12,Normal,9.8,1.2,3.4,420,

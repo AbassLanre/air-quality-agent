@@ -1,0 +1,5 @@
+city,date,pollutant,avg_ugm3,peak_ugm3,peak_hour,sites_reporting,sites_missing,wind_avg_kmh,rain_total_mm,temp_avg_c,mixing_height_m,link_wind,link_rain,link_temp,link_mixing,typical_peak_hour,weekday_vs_weekend_pct,today_percentile,daqi_max,window_days
+London,2026-12-01,NO2,58.4,112.6,18,6,1,4.2,0.0,1.8,180,-0.62,-0.13,-0.2,-0.69,19,13,97,5,365
+London,2026-12-01,PM2.5,31.2,48.9,22,4,0,4.2,0.0,1.8,180,-0.41,-0.28,-0.18,-0.48,22,-1,95,4,365
+London,2026-12-01,PM10,42.7,81.0,9,4,0,4.2,0.0,1.8,180,-0.45,-0.4,0.01,-0.37,8,11,93,3,365
+London,2026-12-01,O3,12.1,30.5,13,2,1,4.2,0.0,1.8,180,0.21,-0.14,0.45,0.64,14,-3,3,2,365

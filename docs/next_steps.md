@@ -2,6 +2,19 @@
 
 Written 27 Nov 2026. Presentation: Monday 14 Dec. That leaves about 2.5 weeks.
 
+## Status at 30 Nov
+
+| Phase | Status |
+| --- | --- |
+| 0 Housekeeping | Done |
+| 1 Forecast script | Done: `data/forecast.py` live (06:00 and 12:00 UTC) |
+| 2 Prove it works | Backtest built in; **CAMS comparison and `docs/forecast_evaluation.md` not started** (Daniel, Carlos) |
+| 3 Daily run | Done |
+| 4 Agents | Coordinator, forecast tool, 08:00 London daily trigger, approval flow and test mode done; full TEST DAILY CHECK reached the team. **Left: paste compact Coordinator (under 8,000 chars), line-break fix in the two email cards, paste current Analyst and Reviewer, Advisor (Precious), re-test, publish** |
+| 5 Streamlit | **Not merged** (Ade, branch `ade/page`) |
+| 6 End-to-end tests | Not started (`data/sample/test_serious/` ready to use) |
+| 7 Presentation | Not started |
+
 ## The new plan in one paragraph
 
 Every morning a Python script in GitHub Actions learns from the past year of London air
