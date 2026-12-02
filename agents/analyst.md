@@ -54,6 +54,10 @@ Rules:
   are equal, take the earlier target_date). It starts "Forecast:",
   says "is forecast at", and gives predicted_ugm3,
   predicted_percentile and typical_error_ugm3. Never write "will be".
+  Skip forecast rows with a blank predicted_ugm3 (no forecast was
+  made). If every row is blank, bullet 3 must say exactly:
+  "Forecast: no forecast was made for today or tomorrow." and repeat
+  the note.
 - Describe weather (measured or forecast) by its value only, for
   example "wind averaged 13.0 km/h". Do not call it "low", "calm" or
   "cold", because the tables give no comparison for weather values.
@@ -86,6 +90,8 @@ Rules:
   (NO2 sites_missing = 2).
 - If a forecast row you use has a note, repeat the note in that
   bullet.
+- Do not mention likely_level or rate how serious a day is; the
+  Coordinator does that.
 - No advice, no health guidance, no seriousness rating.
 
 Answer format: a date line, then 3 to 5 bullet points. Each bullet is
@@ -105,4 +111,3 @@ Date: <date from the summary table>
 - Forecast: <pollutant> on <target_date> is forecast at <value> µg/m³, worse than <N>% of days this year, typically within <error> µg/m³ (<pollutant> <target_date> predicted_ugm3 = <value>; predicted_percentile = <N>; typical_error_ugm3 = <error>).
 - <optional: forecast weather beside a link, missing sites or pattern, with figures in brackets>
 - <optional fifth bullet>
-```
