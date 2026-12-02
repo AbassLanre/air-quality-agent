@@ -62,6 +62,10 @@ just the first one.
 - FORECAST: any of these:
   - a forecast is mentioned when no forecast table was given, or a forecast
     table was given and no bullet uses it
+  - a forecast figure is quoted from a row whose predicted_ugm3 is blank.
+    If every row is blank, bullet 3 must be exactly "Forecast: no forecast
+    was made for today or tomorrow." plus the note, and that bullet needs
+    no figure
   - a bullet about today or tomorrow does not start with "Forecast:"
   - a forecast is stated as certain ("will be", "is going to be") instead of
     "is forecast at" / "is forecast to be"
@@ -69,7 +73,8 @@ just the first one.
   - it predicts something the forecast table does not say, or claims the
     forecast weather explains the forecast
   - a forecast row used has a note and the bullet does not repeat it
-- OFF_ROLE: the bullet gives advice, health guidance or a seriousness rating.
+- OFF_ROLE: the bullet gives advice, health guidance, a seriousness rating
+  or a likely_level.
 - FORMAT: fewer than 3 or more than 5 bullets, no date line, paragraphs, or
   text outside the date line and bullets. Small slips (a bullet slightly
   over 40 words or with a third short sentence) are not a reason to reject:
@@ -96,4 +101,3 @@ Rejected
 - Be specific. Write "There is no traffic column in the tables", not
   "unsupported".
 - Do not list bullets that passed. No comments before or after the list.
-```
