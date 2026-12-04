@@ -88,7 +88,7 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-11-30,1,32.95,24.9,35.37,Elevated,Normal,NO2
 2026-12-01,1,23.64,20.5,32.95,Normal,Normal,NO2
 2026-12-02,1,20.43,21.9,23.64,Normal,Normal,NO2
-2026-12-03,1,29.3,26.3,20.43,Elevated,Normal,NO2
+2026-12-03,1,29.28,26.3,20.43,Elevated,Normal,NO2
 2026-09-05,2,25.27,22.8,16.9,Normal,Normal,NO2
 2026-09-06,2,24.99,23.7,18.33,Normal,Normal,NO2
 2026-09-07,2,23.86,21.5,25.27,Normal,Normal,NO2
@@ -178,7 +178,7 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-11-30,2,32.95,20.5,23.87,Elevated,Normal,NO2
 2026-12-01,2,23.64,18.5,35.37,Normal,Normal,NO2
 2026-12-02,2,20.43,24.2,32.95,Normal,Normal,NO2
-2026-12-03,2,29.3,28.7,23.64,Elevated,Elevated,NO2
+2026-12-03,2,29.28,28.7,23.64,Elevated,Elevated,NO2
 2026-09-05,1,6.5,7.9,3.96,Normal,Normal,PM2.5
 2026-09-06,1,7.5,9.5,6.5,Normal,Normal,PM2.5
 2026-09-07,1,4.57,8.0,7.5,Normal,Normal,PM2.5
@@ -626,9 +626,9 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-11-28,1,37.43,34.9,21.67,Normal,Normal,O3
 2026-11-29,1,47.09,36.5,37.43,Normal,Normal,O3
 2026-11-30,1,60.34,51.9,47.09,Normal,Normal,O3
-2026-12-01,1,59.94,62.4,60.34,Normal,Normal,O3
-2026-12-02,1,53.32,57.1,59.94,Normal,Normal,O3
-2026-12-03,1,33.92,46.6,53.32,Normal,Normal,O3
+2026-12-01,1,61.04,62.4,60.34,Normal,Normal,O3
+2026-12-02,1,54.42,57.7,61.04,Normal,Normal,O3
+2026-12-03,1,35.04,47.2,54.42,Normal,Normal,O3
 2026-09-05,2,55.08,60.5,44.7,Normal,Normal,O3
 2026-09-06,2,68.96,59.6,49.14,Normal,Normal,O3
 2026-09-07,2,56.6,69.3,55.08,Normal,Normal,O3
@@ -716,6 +716,6 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-11-28,2,37.43,42.1,27.74,Normal,Normal,O3
 2026-11-29,2,47.09,32.1,21.67,Normal,Normal,O3
 2026-11-30,2,60.34,48.5,37.43,Normal,Normal,O3
-2026-12-01,2,59.94,55.5,47.09,Normal,Normal,O3
-2026-12-02,2,53.32,53.7,60.34,Normal,Normal,O3
-2026-12-03,2,33.92,46.4,59.94,Normal,Normal,O3
+2026-12-01,2,61.04,55.5,47.09,Normal,Normal,O3
+2026-12-02,2,54.42,53.7,60.34,Normal,Normal,O3
+2026-12-03,2,35.04,46.7,61.04,Normal,Normal,O3
