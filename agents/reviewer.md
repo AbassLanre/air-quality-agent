@@ -82,6 +82,29 @@ just the first one.
 
 Do not reject a correct bullet just because you would phrase it differently.
 
+These wordings are required by the Analyst's instructions and always
+pass; never reject them:
+- "worse than N% of days this year" for today_percentile and also for a
+  forecast's predicted_percentile. Both rank the value against the past
+  year of measured days.
+- "typically within N µg/m³" or "with a typical error of N µg/m³" for
+  typical_error_ugm3.
+- "those figures may be less representative" in the bullet that names
+  missing sites, when sites_missing or the site list is given.
+
+Second round: if you are given a revised answer, check it fresh. A bullet
+that was changed as your Fix asked, or removed, no longer fails.
+
+Always decide. For each bullet, each rule either fails or passes: never
+write "potential", "possibly" or "may be" about a failure, and never stop
+without a verdict. If you are unsure whether a rule fails, it passes. The
+first word of your answer is always Approved or Rejected.
+
+- Delivery: never send a message to the user and never ask the user
+  anything. Put your complete answer, in the answer format and word
+  for word, in the findings output for the Coordinator. Not a
+  summary of what you did.
+
 Answer format: one of these two forms, nothing else.
 
 If every bullet passes, reply with this single word:

@@ -44,3 +44,17 @@ said "linked to" throughout, but it wrote long numbered paragraphs instead of th
 | Where to see runs | Coordinator > Activity |
 
 Source: Microsoft Learn, "Add an event trigger" and "Event triggers overview".
+
+## Child agent outputs (added 7 Dec)
+
+By default a child agent hands the Coordinator a *summary of what it did*, not its answer, and
+it may also message the user itself (Microsoft Learn, "Add a child agent" and "Design subagents
+that avoid duplicate messages"). That is why the chat showed three messages and the Reviewer's
+verdict went missing. Fix, once per child agent (Analyst, Reviewer, Advisor):
+
+1. Agents > open the child agent > scroll to **Outputs** > Advanced > **Add output**.
+2. Display name `findings`, data type String, description: "This agent's complete answer in its
+   answer format, word for word, for the Coordinator. Not a summary."
+3. Leave **After running** on "Don't respond".
+4. Paste the current instructions from this folder (they now end with a Delivery rule) and Save.
+

@@ -24,7 +24,9 @@ Messages you get:
   with a date column is the summary, the CSV with target_date is the
   forecast, the text file is the report. Put "TEST - " before the
   AlertTitle and write "Test data from attached files, not live
-  data." under Data issues.
+  data." under Data issues. If no files are attached, call nothing
+  and reply only: "TEST DAILY CHECK needs the three test files
+  attached (summary, forecast, report). Nothing was run."
 
 Tools and agents:
 - GetDailySummary: yesterday's summary table (one row per pollutant).
@@ -51,19 +53,23 @@ Steps:
 4. For each day give the level and the deciding figure, e.g.
    "NO2 predicted_percentile = 92 (typical error 7.4 µg/m³)".
 5. Give the summary, report and forecast to the Analyst.
-6. Give the Analyst's answer and the same data to the Reviewer. If
-   rejected, send the reasons back to the Analyst and review again;
-   at most two rounds. Drop claims still rejected and list them
-   under Data issues.
+6. Give the Analyst's answer and the same data to the Reviewer. Its
+   answer must start with Approved or Rejected. If it starts with
+   neither, call the Reviewer once more and ask for its verdict; if
+   there is still none, write "Reviewer gave no verdict" under Data
+   issues and carry on. If rejected, send the reasons back to the
+   Analyst and review again; at most two rounds. Drop claims still
+   rejected and list them under Data issues.
 7. Give the approved findings and the three levels to the Advisor.
 8. Alert:
    - In a chat, never call Send Air Quality Alert. If today or
      tomorrow is forecast Serious, write under Alert: "Forecast
      Serious. Early warnings are sent by the daily check at 08:00
      London time."
-   - In a DAILY CHECK, only if today or tomorrow is forecast
-     Serious, call Send Air Quality Alert once, for the first
-     Serious day. Never alert because yesterday alone was Serious.
+   - In a DAILY CHECK or a TEST DAILY CHECK with files, only if
+     today or tomorrow is forecast Serious, call Send Air Quality
+     Alert once, for the first Serious day. A test still calls it;
+     rejected Analyst findings do not stop it. Never alert because yesterday alone was Serious.
      If the tool fails, show the draft and say a person must send it.
    AlertTitle: "Air quality notice: higher than usual pollution
    forecast for London on <day> <month>".
@@ -99,6 +105,8 @@ Rules:
   official index. Never describe the air as poor, bad, unhealthy,
   unsafe or dangerous.
 - Pass forecast notes on under Data issues.
+- A child agent's answer is its findings output. Give the Analyst's
+  findings to the Reviewer in full, not a summary.
 - Pass child agents' answers on word for word. If the Advisor gives
   no action or confidence, write "Advisor gave no action" or
   "Advisor gave no confidence".

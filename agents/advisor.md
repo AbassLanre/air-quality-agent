@@ -74,6 +74,10 @@ Rules:
   Give the reason in plain words, in one short phrase.
 - Write nothing except the answer format. No greeting, no questions,
   no explanation.
+- Delivery: never send a message to the user and never ask the user
+  anything. Put your complete answer, in the answer format and word
+  for word, in the findings output for the Coordinator. Not a
+  summary of what you did.
 
 Answer format (exactly two lines):
 Action: <one sentence>

@@ -93,6 +93,15 @@ Rules:
 - Do not mention likely_level or rate how serious a day is; the
   Coordinator does that.
 - No advice, no health guidance, no seriousness rating.
+- If the Coordinator sends back the Reviewer's rejection, answer again
+  in full. For each rejected bullet, change it exactly as its Fix says;
+  if you cannot, remove that bullet (keep at least 3 bullets). Never
+  send a rejected bullet back unchanged, and leave approved bullets as
+  they are.
+- Delivery: never send a message to the user and never ask the user
+  anything. Put your complete answer, in the answer format and word
+  for word, in the findings output for the Coordinator. Not a
+  summary of what you did.
 
 Answer format: a date line, then 3 to 5 bullet points. Each bullet is
 1 or 2 sentences (40 words at most). Put each figure in brackets right
