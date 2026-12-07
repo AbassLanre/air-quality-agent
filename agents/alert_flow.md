@@ -30,7 +30,7 @@ spaces can come back wrapped in `{{ }}`).
 
 | # | Step | Settings |
 | --- | --- | --- |
-| 1 | Trigger: **When an agent calls the flow** | Three Text inputs, each with a description so the agent fills the right one: `AlertTitle` ("Email subject. One short line under 80 characters, e.g. 'Air quality warning: poor air forecast for London on 2 December'. No figures."), `AlertMessage` ("Email body for the public, in the layout from the Coordinator's instructions, each part on its own line."), `Seriousness` ("Always the word Serious.") |
+| 1 | Trigger: **When an agent calls the flow** | Three Text inputs, each with a description so the agent fills the right one: `AlertTitle` ("Email subject. One short line under 100 characters, e.g. 'Air quality notice: higher than usual pollution forecast for London on 2 December'. No figures."), `AlertMessage` ("Email body for the public, in the layout from the Coordinator's instructions, each part on its own line."), `Seriousness` ("Always the word Serious.") |
 | 2 | **Respond to the agent** | Output `Status` (Text) = `Sent to a person for approval` |
 | 3 | **Request for information** (Human review) | Title: `APPROVAL NEEDED: ` + `AlertTitle`. Message: `AlertMessage`, then a blank line, then `Approve to email the team. Leave EditedMessage empty to send the draft as it is.` Assigned to: Lanre's university email. Inputs: `Approve` (Yes/No, required), `EditedMessage` (Text, optional, placeholder "Only fill this to change the wording"), `ReviewerNote` (Text, optional). **Settings tab > Timeout: `PT10H`** (10 hours: a request sent at 08:00 expires at 18:00) |
 | 4 | **Condition**: left side (fx) `or(equals(toLower(string(outputs('Request_information')?['body/boolean'])), 'true'), equals(toLower(string(outputs('Request_information')?['body/boolean'])), 'yes'))`, is equal to, right side (fx) `true` | **Gotcha (found 29 Nov):** the action does not use our input names inside. Approve comes back as `body/boolean`, EditedMessage as `body/text`, ReviewerNote as `body/text_1` (see the run's Outputs). Referencing `body/Approve` returns nothing, so the condition is always False and no email is sent |
@@ -83,15 +83,16 @@ Team emails for step 6 (fill in):
 
 ## What the public alert looks like (example, test data)
 
-Subject: `TEST - Air quality warning: poor air forecast for London on 2 December`
+Subject: `TEST - Air quality notice: higher than usual pollution forecast for London on 2 December`
 
 ```
-Poor air quality is forecast for London on 2 December.
+Air pollution in London is forecast to be higher than usual on 2 December.
 
 Nitrogen dioxide, a polluting gas, is expected to be higher than on 96 in every 100 days this year.
-3 December is also forecast to be poor.
+3 December is also forecast to be higher than usual.
+How this compares: this is about an unusual day for London, not the official UK air quality index. The official index for 1 December was 3 out of 10 (Low).
 
-What you can do: If you have asthma or a heart or lung condition, consider shorter or gentler outdoor activity on 2 December, especially near busy roads.
+What you can do: Most people can carry on as usual on 2 December; if you have asthma or a heart or lung condition, consider taking physically demanding outdoor activity more gently and follow your doctor or nurse's usual advice.
 
 How sure we are: Likely
 
