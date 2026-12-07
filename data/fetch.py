@@ -1,22 +1,33 @@
 """
-fetch.py  -  download London air quality and weather history (default: last 365 days).
+fetch.py  -  London air quality, weather and boundary layer height, matched hour by hour.
 
 Run from the project folder (the one that contains data/ and agents/):
-    python data/fetch.py              last 365 days (first run about 3-6 minutes)
+    python data/fetch.py              download last 365 days, write all tables   <- daily run
     python data/fetch.py --days 30    a shorter test
 
-What it does:
-  1. Downloads hourly readings for a fixed panel of reliable London sites
-     from London Air (LAQN), one month at a time.
-  2. Downloads hourly weather for central London from Open-Meteo.
-  3. Saves every raw download in data/raw/ (a cache: finished months are
-     never downloaded twice, so running it again each day is fast).
-  4. Writes two tidy tables in data/processed/:
-        air_hourly.csv      site_code, site_type, pollutant, time_gmt, value_ugm3
-        weather_hourly.csv  time_gmt + one column per weather variable
-  5. Writes data/processed/fetch_report.txt  <- paste this into the chat
+summarise.py runs the first form by itself (python data/summarise.py --fetch).
 
-All times are GMT (London Air's own clock).
+DATA SOURCES (none needs a key)
+  1. London Air (LAQN), King's College London / Imperial ERG   - MEASURED, hourly
+       https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/...
+       NO2, PM2.5, PM10, O3 at a fixed panel of 8 sites (see PANEL). Recent values are provisional.
+  2. Open-Meteo Historical Weather API (ERA5 based)            - MODELLED, hourly
+       https://archive-api.open-meteo.com/v1/archive
+       wind speed and direction, rain, temperature, humidity, pressure, cloud cover and
+       boundary layer height for central London. Runs a few days behind real time.
+  3. Open-Meteo Forecast API (last 14 days)                    - MODELLED, hourly
+       https://api.open-meteo.com/v1/forecast
+       Fills the most recent days when the archive has not caught up.
+  (The official daily air quality index, DAQI, is fetched by summarise.py, not here.)
+
+TIME: every table is on one clock, GMT, one row per hour, so "Tuesday 08:00" in air quality,
+weather and boundary layer is the same row. Gaps stay blank, never filled in or guessed.
+
+WRITES (data/processed/, not committed)
+    air_hourly.csv       site_code, site_type, pollutant, time_gmt, value_ugm3
+    weather_hourly.csv   time_gmt + one column per weather variable
+    hourly_merged.csv    ONE ROW PER HOUR with everything side by side (input for the forecast)
+    fetch_report.txt     coverage and sources  <- paste this into the chat
 """
 import argparse
 import datetime as dt
@@ -25,8 +36,15 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
+
+try:                                  # .env is optional; GitHub uses secrets instead
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 # ------------------------------------------------------------------ settings
 # Site panel chosen from a 365-day coverage check (20 Nov 2026):
@@ -45,13 +63,17 @@ PANEL = {
 POLLUTANT_NAMES = {"NO2": "NO2", "PM25": "PM2.5", "PM10": "PM10", "O3": "O3"}
 
 LAT, LON = 51.5074, -0.1278          # central London
+# boundary_layer_height = how deep the layer of air is that pollution mixes into (metres)
 WEATHER_VARS = [
     "temperature_2m", "relative_humidity_2m", "precipitation",
     "wind_speed_10m", "wind_direction_10m", "surface_pressure",
     "boundary_layer_height", "cloud_cover",
 ]
 
-LAQN = "https://api.erg.ic.ac.uk/AirQuality"
+LAQN = "https://api.erg.ic.ac.uk/AirQuality"                  # <- UPDATE HERE if the source moves
+OPEN_METEO_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
+OPEN_METEO_RECENT = "https://api.open-meteo.com/v1/forecast"
+
 ROOT = Path(__file__).parent
 RAW = ROOT / "raw"
 PROCESSED = ROOT / "processed"
@@ -83,6 +105,11 @@ def month_starts(start, end):
     while m < end:
         yield m
         m = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+
+
+def utc_today():
+    """Today's date on the GMT clock (so the cut-off is the same on any computer)."""
+    return dt.datetime.now(dt.timezone.utc).date()
 
 
 # ------------------------------------------------------------------ air
@@ -132,15 +159,20 @@ def fetch_air(start, today):
     return air, failed
 
 
-# ------------------------------------------------------------------ weather
+# ------------------------------------------------------------------ weather + boundary layer
 def fetch_weather(start, today):
-    print("2/2  Open-Meteo weather ...")
+    """Hourly wind, rain, temperature, pressure ... AND boundary layer height, one request each.
+
+    Two extra columns say where each hour came from:
+      weather_source  "archive" (ERA5 history) or "forecast-model" (recent days the archive lacks)
+      blh_source      the same, for boundary layer height specifically
+    """
+    print("2/2  Open-Meteo weather and boundary layer height ...")
     params = {"latitude": LAT, "longitude": LON, "timezone": "GMT",
               "hourly": ",".join(WEATHER_VARS)}
-    archive = get_json("https://archive-api.open-meteo.com/v1/archive", {
+    archive = get_json(OPEN_METEO_ARCHIVE, {
         **params, "start_date": str(start), "end_date": str(today - dt.timedelta(days=1))})
-    recent = get_json("https://api.open-meteo.com/v1/forecast", {
-        **params, "past_days": 14, "forecast_days": 1})
+    recent = get_json(OPEN_METEO_RECENT, {**params, "past_days": 14, "forecast_days": 1})
     for name, data in [("archive", archive), ("recent", recent)]:
         if data is not None:
             (RAW / "weather").mkdir(parents=True, exist_ok=True)
@@ -149,51 +181,114 @@ def fetch_weather(start, today):
     if archive is None:
         raise SystemExit("Open-Meteo archive download failed. Check your internet and run again.")
 
-    w = pd.DataFrame(archive["hourly"])
+    a = pd.DataFrame(archive["hourly"]).set_index("time")
+    w = a
     if recent is not None:  # the archive can lag a few days; fill the gap from the recent feed
-        r = pd.DataFrame(recent["hourly"])
-        w = w.set_index("time").combine_first(r.set_index("time")).reset_index()
-    w = w.rename(columns={"time": "time_gmt"})
+        w = a.combine_first(pd.DataFrame(recent["hourly"]).set_index("time"))
+    w["weather_source"] = np.where(a["temperature_2m"].reindex(w.index).notna(),
+                                   "archive", "forecast-model")
+    w["blh_source"] = np.where(a["boundary_layer_height"].reindex(w.index).notna(), "archive",
+                               np.where(w["boundary_layer_height"].notna(), "forecast-model", ""))
+    w = w.reset_index().rename(columns={"time": "time_gmt"})
     w["time_gmt"] = pd.to_datetime(w["time_gmt"])
     w = w[(w.time_gmt >= pd.Timestamp(start)) & (w.time_gmt < pd.Timestamp(today))]
     return w.sort_values("time_gmt")
+
+
+# ------------------------------------------------------------------ one row per hour
+def build_hourly(air, weather, start, today):
+    """Put air quality, weather and boundary layer side by side, one row per GMT hour.
+
+    Every hour from start to the end of yesterday gets a row, even if some sources have nothing
+    for it. Each source is lined up on the same hour; nothing is filled in.
+    """
+    grid = pd.date_range(pd.Timestamp(start), pd.Timestamp(today) - pd.Timedelta(hours=1),
+                         freq="h", name="time_gmt")
+    out = pd.DataFrame(index=grid)
+
+    # air quality: average of the panel sites reporting that hour (all, roadside, background)
+    a = air.dropna(subset=["value_ugm3"])
+    for code, name in POLLUTANT_NAMES.items():
+        base = name.lower().replace(".", "")                 # NO2 -> no2, PM2.5 -> pm25
+        p = a[a.pollutant == name]
+        out[f"{base}_ugm3"] = p.groupby("time_gmt").value_ugm3.mean().round(1)
+        types = {t for t, sps in PANEL.values() if code in sps}
+        for site_type in ("roadside", "background"):
+            if site_type in types:
+                out[f"{base}_{site_type}_ugm3"] = (p[p.site_type == site_type]
+                                                   .groupby("time_gmt").value_ugm3.mean().round(1))
+        if {"roadside", "background"} <= types:              # extra pollution at the kerb
+            out[f"{base}_road_minus_bg_ugm3"] = (out[f"{base}_roadside_ugm3"]
+                                                 - out[f"{base}_background_ugm3"]).round(1)
+
+    # weather + boundary layer
+    w = weather.set_index("time_gmt")
+    for c in WEATHER_VARS + ["weather_source", "blh_source"]:
+        out[c] = w[c]
+    # ventilation index = boundary layer height x wind speed (m/s). Low = pollution is trapped.
+    out["ventilation_index_m2s"] = ((out.wind_speed_10m / 3.6) * out.boundary_layer_height).round(0)
+
+    # time columns (people live on London local time, so keep both clocks)
+    london = out.index.tz_localize("UTC").tz_convert("Europe/London")
+    out.insert(0, "is_weekend", (out.index.dayofweek >= 5))
+    out.insert(0, "weekday", out.index.day_name())
+    out.insert(0, "hour_london", london.hour)
+    out.insert(0, "hour_gmt", out.index.hour)
+    out.insert(0, "date", out.index.date)
+    return out.reset_index()
 
 
 # ------------------------------------------------------------------ main
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--days", type=int, default=365)
-    days = parser.parse_args().days
+    args = parser.parse_args()
 
-    today = dt.date.today()                 # data runs up to the end of yesterday
+    days = args.days
+    today = utc_today()                     # data runs up to the end of yesterday (GMT)
     start = today - dt.timedelta(days=days)
     PROCESSED.mkdir(parents=True, exist_ok=True)
     print(f"Downloading {start} to {today - dt.timedelta(days=1)} ({days} days)\n")
 
     air, failed = fetch_air(start, today)
     weather = fetch_weather(start, today)
+    merged = build_hourly(air, weather, start, today)
 
     air.to_csv(PROCESSED / "air_hourly.csv", index=False)
-    weather.to_csv(PROCESSED / "weather_hourly.csv", index=False)
+    weather.drop(columns=["weather_source", "blh_source"]).to_csv(
+        PROCESSED / "weather_hourly.csv", index=False)       # same columns as before
+    merged.to_csv(PROCESSED / "hourly_merged.csv", index=False)
 
     # ---- report
     hours = days * 24
     lines = [f"Fetch run {dt.datetime.now():%Y-%m-%d %H:%M}",
              f"Period: {start} to {today - dt.timedelta(days=1)} ({days} days, {hours} hours)", "",
+             "Sources: London Air (LAQN) | Open-Meteo archive (ERA5) | Open-Meteo forecast "
+             "(last 14 days)", "",
              "Air quality: % of hours with a value (site, type, pollutant)"]
     cov = (air.groupby(["pollutant", "site_code", "site_type"]).value_ugm3
            .agg(lambda v: round(100 * v.notna().sum() / hours, 1)).reset_index())
     for _, r in cov.iterrows():
         lines.append(f"   {r.pollutant:6} {r.site_code:4} {r.site_type:10} {r.value_ugm3:5.1f}%")
-    lines += ["", "Weather: % of hours with a value"]
+    lines += ["", "Weather and boundary layer: % of hours with a value"]
     for v in WEATHER_VARS:
         lines.append(f"   {v:24} {round(100 * weather[v].notna().sum() / hours, 1):5.1f}%")
-    lines += ["", f"Rows saved: air {len(air):,}, weather {len(weather):,}",
+    blh = weather.blh_source.value_counts()
+    lines.append("   boundary layer source:   " + ", ".join(f"{k or 'missing'} {v}h" for k, v in blh.items()))
+    ok = pd.DataFrame({"air": merged.no2_ugm3.notna(),
+                       "weather": merged[["wind_speed_10m", "precipitation"]].notna().all(axis=1),
+                       "boundary layer": merged.boundary_layer_height.notna()})
+    lines += ["", "Hourly merged table: hours where each source has a value"]
+    share = lambda s: round(100 * s.sum() / hours, 1)        # ok columns are True/False
+    lines += [f"   {c:15} {share(ok[c]):5.1f}%" for c in ok]
+    lines.append(f"   {'ALL THREE':15} {share(ok.all(axis=1)):5.1f}%   <- hours usable for the forecast")
+    lines += ["", f"Rows saved: air {len(air):,}, weather {len(weather):,}, merged {len(merged):,}",
               f"Failed downloads: {', '.join(failed) if failed else 'none'}"]
     report = "\n".join(lines)
     (PROCESSED / "fetch_report.txt").write_text(report, encoding="utf-8")
     print("\n" + report)
-    print("\nSaved: data/processed/air_hourly.csv, weather_hourly.csv, fetch_report.txt")
+    print("\nSaved: data/processed/air_hourly.csv, weather_hourly.csv, hourly_merged.csv, "
+          "fetch_report.txt")
 
 
 if __name__ == "__main__":

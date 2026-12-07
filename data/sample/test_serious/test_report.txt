@@ -1,0 +1,7 @@
+Summary for London, 2026-12-01  (TEST DATA - invented, not a real day)
+
+Panel sites without a full day of data:
+   NO2    TH4
+   PM2.5  none
+   PM10   none
+   O3     KC1
