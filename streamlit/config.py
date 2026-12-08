@@ -20,3 +20,26 @@ POLLUTANT_COLOURS = {
 
 # Paste the published Copilot Studio agent link here (leave empty until PercyAbs sends it)
 AGENT_URL = ""
+
+# Forecast files
+FORECAST_URL = f"{BASE_URL}/forecast.csv"
+DAILY_URL = f"{BASE_URL}/daily.csv"
+BACKTEST_URL = f"{BASE_URL}/backtest.csv"
+
+# Used to decide what "today" is for the stale banner and the Today/Tomorrow cards
+TIMEZONE = "Europe/London"
+
+# Our own levels (NOT the official UK index, so none of the DAQI colours)
+LEVEL_ORDER = ["Normal", "Elevated", "Serious"]
+LEVEL_COLOURS = {
+    "Normal": "#5B6770",
+    "Elevated": "#B7791F",
+    "Serious": "#9B2C2C",
+}
+
+POLLUTANT_NAMES = {
+    "NO2": "Nitrogen dioxide (NO₂)",
+    "PM2.5": "Fine particles (PM2.5)",
+    "PM10": "Coarse particles (PM10)",
+    "O3": "Ozone (O₃)",
+}

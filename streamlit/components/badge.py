@@ -1,6 +1,8 @@
+import html
+
 import pandas as pd
 
-from config import DAQI_COLOURS
+from config import DAQI_COLOURS, LEVEL_COLOURS
 
 
 def band_name(value):
@@ -28,4 +30,13 @@ def index_badge(value):
         f"<span style='background:{background};color:{text_colour};"
         f"padding:4px 12px;border-radius:999px;font-weight:600;"
         f"font-size:0.85rem;display:inline-block'>{label}</span>"
+    )
+
+def level_badge(level):
+    """A label for our own levels (Normal, Elevated, Serious). Not the official index."""
+    colour = LEVEL_COLOURS.get(level, "#5B6770")
+    return (
+        f"<span style='background:{colour};color:#FFFFFF;"
+        f"padding:4px 14px;border-radius:999px;font-weight:700;"
+        f"font-size:0.95rem;display:inline-block'>{html.escape(str(level))}</span>"
     )

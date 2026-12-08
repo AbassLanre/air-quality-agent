@@ -1,13 +1,48 @@
+from pathlib import Path
+
 import pandas as pd
 import requests
 import streamlit as st
 
-from config import REPORT_URL, SUMMARY_URL
+from config import (
+    BACKTEST_URL,
+    DAILY_URL,
+    FORECAST_URL,
+    REPORT_URL,
+    SUMMARY_URL,
+)
+
+# Offline copy of the same files, used if GitHub cannot be reached.
+LOCAL_DIR = Path(__file__).resolve().parent.parent / "data" / "latest"
+
+
+def _read_csv(url):
+    """Read a CSV from GitHub. If that fails, read the same file from data/latest/."""
+    try:
+        return pd.read_csv(url)
+    except Exception:
+        filename = url.rsplit("/", 1)[-1]
+        return pd.read_csv(LOCAL_DIR / filename)
 
 
 @st.cache_data(ttl=3600)
 def _fetch_summary():
-    return pd.read_csv(SUMMARY_URL)
+    return _read_csv(SUMMARY_URL)
+
+
+@st.cache_data(ttl=3600)
+def _fetch_forecast():
+    return _read_csv(FORECAST_URL)
+
+
+@st.cache_data(ttl=3600)
+def _fetch_daily():
+    return _read_csv(DAILY_URL)
+
+
+@st.cache_data(ttl=3600)
+def _fetch_backtest():
+    return _read_csv(BACKTEST_URL)
 
 
 @st.cache_data(ttl=3600)
@@ -17,20 +52,33 @@ def _fetch_report():
     return response.text
 
 
-def load_summary():
-    """Return the summary table, or None if it can't be loaded."""
+def _safe(fetch):
+    """Return the data, or None if both GitHub and the local copy failed."""
     try:
-        return _fetch_summary()
+        return fetch()
     except Exception:
         return None
+
+
+def load_summary():
+    return _safe(_fetch_summary)
+
+
+def load_forecast():
+    return _safe(_fetch_forecast)
+
+
+def load_daily():
+    return _safe(_fetch_daily)
+
+
+def load_backtest():
+    return _safe(_fetch_backtest)
 
 
 def load_report():
     """Return the report text, or None if it can't be loaded."""
-    try:
-        return _fetch_report()
-    except Exception:
-        return None
+    return _safe(_fetch_report)
 
 
 def parse_report(text):
