@@ -1,0 +1,77 @@
+from datetime import timedelta
+
+import pandas as pd
+import streamlit as st
+
+from components.badge import level_badge
+from config import LEVEL_ORDER, POLLUTANT_NAMES
+from helpers import today_london
+
+
+def _worst_level(levels):
+    """The most serious level of the day, printed exactly as it is in the file."""
+
+    def rank(level):
+        return LEVEL_ORDER.index(level) if level in LEVEL_ORDER else -1
+
+    return max(levels, key=rank)
+
+
+def _show_day(label, day_date, rows):
+    with st.container(border=True):
+        st.markdown(f"**{label}**")
+        st.caption(day_date.strftime("%A %d %B %Y"))
+
+        levels = rows["likely_level"].dropna() if not rows.empty else []
+        if len(levels) == 0:
+            st.write("No forecast yet")
+            return
+
+        level = _worst_level(levels)
+        st.markdown(
+            f"London is forecast to be {level_badge(level)}",
+            unsafe_allow_html=True,
+        )
+
+        # The deciding pollutant is the one that is highest against the past year.
+        percentiles = rows["predicted_percentile"]
+        if percentiles.notna().any():
+            top = rows.loc[percentiles.idxmax()]
+            name = POLLUTANT_NAMES.get(top["pollutant"], top["pollutant"])
+            st.write(
+                f"**{name}:** {top['predicted_ugm3']:.1f} µg/m³, "
+                f"give or take {top['typical_error_ugm3']:.1f}. "
+                f"Higher than on {top['predicted_percentile']:.0f} in every 100 days this year."
+            )
+
+        for _, row in rows.dropna(subset=["note"]).iterrows():
+            name = POLLUTANT_NAMES.get(row["pollutant"], row["pollutant"])
+            st.caption(f"{name}: {row['note']}")
+
+
+def show_forecast_cards(forecast):
+    st.subheader("Forecast")
+
+    if forecast is None or forecast.empty:
+        st.info(
+            "The forecast is not available right now. "
+            "The measured figures below still load."
+        )
+        return
+
+    forecast = forecast.copy()
+    forecast["target_date"] = pd.to_datetime(forecast["target_date"]).dt.date
+
+    today = today_london()
+    tomorrow = today + timedelta(days=1)
+
+    left, right = st.columns(2)
+    with left:
+        _show_day("Today", today, forecast[forecast["target_date"] == today])
+    with right:
+        _show_day("Tomorrow", tomorrow, forecast[forecast["target_date"] == tomorrow])
+
+    st.caption(
+        "Levels compare a day with London's past year. "
+        "They are not the official UK air quality index."
+    )
