@@ -68,7 +68,7 @@ def show_forecast_accuracy(backtest):
 
     st.caption(
         "Typical error is how far off the forecast was on average over the test "
-        "days. Lower is better. The simple guess is: the next day will be the same "
+        "days. Lower is better. The simple guess is: the next day is the same "
         "as the last measured day."
     )
 

@@ -2,7 +2,10 @@ name: Daily air quality run
 
 on:
   schedule:
-    - cron: "0 6,12 * * *"  # 06:00 and 12:00 UTC every day (London: 6am and 12pm in winter, 7am and 1pm in summer)
+    - cron: "37 5,11 * * *"  # 05:37 and 11:37 UTC every day, so the data is ready by 06:00 and 12:00
+    # Deliberately NOT on the hour. GitHub delays or drops scheduled runs at busy times, and the start
+    # of every hour is the busiest (GitHub Docs, "schedule" event). At "0 6,12" only one run a day
+    # started, 9 or more hours late (3 to 8 Dec). If a run is still missing, use the "Run workflow" button.
     # The 06:00 run feeds the Copilot Studio daily check at 08:00 London time. The 12:00 run refreshes the
     # data for chat questions and Streamlit (newer weather forecast; the official index is usually out by then).
   workflow_dispatch:        # adds a "Run workflow" button for testing

@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from components.badge import level_badge
-from config import LEVEL_ORDER, POLLUTANT_NAMES
+from config import LEVEL_ORDER, LEVEL_PHRASES, POLLUTANT_NAMES
 from helpers import today_london
 
 
@@ -17,6 +17,20 @@ def _worst_level(levels):
     return max(levels, key=rank)
 
 
+def _show_notes(rows):
+    """Forecast notes, one line per pollutant, straight from the file."""
+    if rows.empty:
+        return
+    noted = rows.dropna(subset=["note"])
+    # The same note on every row (e.g. "no forecast was made") is shown once.
+    if len(noted) > 1 and len(noted) == len(rows) and noted["note"].nunique() == 1:
+        st.caption(str(noted["note"].iloc[0]))
+        return
+    for _, row in noted.iterrows():
+        name = POLLUTANT_NAMES.get(row["pollutant"], row["pollutant"])
+        st.caption(f"{name}: {row['note']}")
+
+
 def _show_day(label, day_date, rows):
     with st.container(border=True):
         st.markdown(f"**{label}**")
@@ -25,11 +39,14 @@ def _show_day(label, day_date, rows):
         levels = rows["likely_level"].dropna() if not rows.empty else []
         if len(levels) == 0:
             st.write("No forecast yet")
+            _show_notes(rows)
             return
 
         level = _worst_level(levels)
+        phrase = LEVEL_PHRASES.get(level, "")
         st.markdown(
-            f"London is forecast to be {level_badge(level)}",
+            f"Forecast level: {level_badge(level)}"
+            + (f" &nbsp;{phrase}" if phrase else ""),
             unsafe_allow_html=True,
         )
 
@@ -44,9 +61,7 @@ def _show_day(label, day_date, rows):
                 f"Higher than on {top['predicted_percentile']:.0f} in every 100 days this year."
             )
 
-        for _, row in rows.dropna(subset=["note"]).iterrows():
-            name = POLLUTANT_NAMES.get(row["pollutant"], row["pollutant"])
-            st.caption(f"{name}: {row['note']}")
+        _show_notes(rows)
 
 
 def show_forecast_cards(forecast):

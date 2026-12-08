@@ -25,7 +25,14 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("London air quality")
+title_col, refresh_col = st.columns([5, 1], vertical_alignment="bottom")
+with title_col:
+    st.title("London air quality")
+with refresh_col:
+    # Downloads are remembered for an hour; this fetches the files again now.
+    if st.button("Refresh data", help="Download the latest files again"):
+        st.cache_data.clear()
+        st.rerun()
 
 summary = load_summary()
 forecast = load_forecast()
@@ -94,7 +101,7 @@ if made_on:
 if measured_date:
     footer.append(f"Measured figures are for {measured_date}.")
 footer.append(
-    "The data is refreshed at 06:00 and 12:00 UTC and can be late. "
+    "The data is refreshed before 06:00 and 12:00 UTC and can be late. "
     "Nothing on this page is live."
 )
 st.caption(" ".join(footer))

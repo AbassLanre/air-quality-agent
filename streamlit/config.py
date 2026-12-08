@@ -37,9 +37,16 @@ LEVEL_COLOURS = {
     "Serious": "#9B2C2C",
 }
 
+# Plain words shown beside each level, the same wording as the alert email
+LEVEL_PHRASES = {
+    "Normal": "typical for London",
+    "Elevated": "slightly higher than usual for London",
+    "Serious": "higher than usual for London",
+}
+
 POLLUTANT_NAMES = {
     "NO2": "Nitrogen dioxide (NO₂)",
     "PM2.5": "Fine particles (PM2.5)",
-    "PM10": "Coarse particles (PM10)",
+    "PM10": "Dust particles (PM10)",
     "O3": "Ozone (O₃)",
 }

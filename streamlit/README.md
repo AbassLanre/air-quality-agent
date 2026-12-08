@@ -67,7 +67,7 @@ terminal and press **Ctrl+C**.
 | `ModuleNotFoundError: No module named 'config'` or `'components'` | You started Streamlit from the wrong folder, or a file is misplaced. Run from the repo root. |
 | `NameError: name '...' is not defined` | A function is called in `app.py` but its import line is missing. Add the import. |
 | The theme looks plain | `.streamlit/config.toml` is not in the repo root, or Streamlit was not restarted. |
-| The page shows old data | Click **Try again** (clears the saved data), or restart Streamlit. |
+| The page shows old data | Click **Refresh data** at the top of the page (downloads the files again), or restart Streamlit. |
 
 ---
 
