@@ -190,8 +190,13 @@ streamlit/
 
 ### Change a setting (all in `config.py`)
 
-- **Agent link:** paste the published Copilot Studio link into `AGENT_URL`. The greyed-out button
-  becomes a working one.
+- **Agent links:** not in `config.py`, because the repo is public. They are read from Streamlit
+  secrets: locally, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` (git-ignored)
+  and paste the links; on Streamlit Community Cloud, paste the same lines into the app's
+  **Settings > Secrets**. `AGENT_URL` is the published chat link. `AGENT_STUDIO_URL` (the
+  Coordinator's Overview page, with the "Test your agent" chat) and `AGENT_ACTIVITY_URL` (its
+  Activity page, every run including the 08:00 daily check) only work for team members signed in
+  with their university account. A button is hidden while its link is empty.
 - **Level colours:** `LEVEL_COLOURS` (Normal, Elevated, Serious). Keep them away from the DAQI
   colours.
 - **Pollutant colours and names:** `POLLUTANT_COLOURS` and `POLLUTANT_NAMES`. They apply to every

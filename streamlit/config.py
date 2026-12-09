@@ -1,3 +1,5 @@
+import streamlit as st
+
 BASE_URL = "https://raw.githubusercontent.com/abasslanre/air-quality-agent/main/data/latest"
 
 SUMMARY_URL = f"{BASE_URL}/summary.csv"
@@ -18,8 +20,23 @@ POLLUTANT_COLOURS = {
     "O3": "#B08D57",
 }
 
-# Paste the published Copilot Studio agent link here (leave empty until PercyAbs sends it)
-AGENT_URL = ""
+# Links to the Coordinator agent. They are NOT written here, because this repo is public.
+# They are read from Streamlit's secrets: the file .streamlit/secrets.toml on your own computer
+# (git-ignored), or the app's Settings > Secrets box on Streamlit Community Cloud.
+# A missing link is simply an empty string, and its button is hidden.
+#   AGENT_URL           the published chat link anyone can open (if the university allows one)
+#   AGENT_STUDIO_URL    the Coordinator's Overview page in Copilot Studio ("Test your agent")
+#   AGENT_ACTIVITY_URL  the Coordinator's Activity page (every run, incl. the 08:00 daily check)
+def _secret(name):
+    try:
+        return str(st.secrets.get(name, "")).strip()
+    except Exception:  # no secrets file at all
+        return ""
+
+
+AGENT_URL = _secret("AGENT_URL")
+AGENT_STUDIO_URL = _secret("AGENT_STUDIO_URL")
+AGENT_ACTIVITY_URL = _secret("AGENT_ACTIVITY_URL")
 
 # Forecast files
 FORECAST_URL = f"{BASE_URL}/forecast.csv"
