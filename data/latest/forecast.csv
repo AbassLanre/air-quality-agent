@@ -1,9 +1,9 @@
 city,made_on,based_on_date,target_date,lead_days,pollutant,predicted_ugm3,typical_error_ugm3,persistence_error_ugm3,predicted_percentile,likely_level,forecast_wind_kmh,forecast_rain_mm,forecast_temp_c,forecast_mixing_height_m,note
-London,2026-12-08,2026-12-07,2026-12-08,1,NO2,38.4,4.0,6.2,93,Serious,8.2,0.8,8.2,268,
-London,2026-12-08,2026-12-07,2026-12-08,1,PM2.5,17.3,4.3,4.3,91,Serious,8.2,0.8,8.2,268,in the backtest this model did not beat the simple guess
-London,2026-12-08,2026-12-07,2026-12-08,1,PM10,28.3,5.3,6.2,91,Serious,8.2,0.8,8.2,268,
-London,2026-12-08,2026-12-07,2026-12-08,1,O3,25.1,7.8,9.6,6,Normal,8.2,0.8,8.2,268,
-London,2026-12-08,2026-12-07,2026-12-09,2,NO2,26.5,4.4,8.0,68,Normal,13.7,0.0,11.2,663,
-London,2026-12-08,2026-12-07,2026-12-09,2,PM2.5,11.9,5.5,6.3,81,Elevated,13.7,0.0,11.2,663,
-London,2026-12-08,2026-12-07,2026-12-09,2,PM10,21.6,6.7,8.2,79,Elevated,13.7,0.0,11.2,663,
-London,2026-12-08,2026-12-07,2026-12-09,2,O3,43.3,9.8,14.1,23,Normal,13.7,0.0,11.2,663,
+London,2026-12-09,2026-11-30,2026-12-01,1,NO2,20.9,4.0,6.0,41,Normal,18.8,4.3,11.7,830,"latest measured day is 2026-11-30, not yesterday"
+London,2026-12-09,2026-11-30,2026-12-01,1,PM2.5,3.9,4.2,4.1,4,Normal,18.8,4.3,11.7,830,"latest measured day is 2026-11-30, not yesterday; in the backtest this model did not beat the simple guess"
+London,2026-12-09,2026-11-30,2026-12-01,1,PM10,10.2,5.2,5.9,14,Normal,18.8,4.3,11.7,830,"latest measured day is 2026-11-30, not yesterday"
+London,2026-12-09,2026-11-30,2026-12-01,1,O3,62.5,8.1,9.5,60,Normal,18.8,4.3,11.7,830,"latest measured day is 2026-11-30, not yesterday"
+London,2026-12-09,2026-11-30,2026-12-02,2,NO2,23.6,4.4,7.7,54,Normal,15.6,13.3,12.0,682,"latest measured day is 2026-11-30, not yesterday"
+London,2026-12-09,2026-11-30,2026-12-02,2,PM2.5,4.9,5.5,6.0,13,Normal,15.6,13.3,12.0,682,"latest measured day is 2026-11-30, not yesterday"
+London,2026-12-09,2026-11-30,2026-12-02,2,PM10,9.8,6.6,7.9,12,Normal,15.6,13.3,12.0,682,"latest measured day is 2026-11-30, not yesterday"
+London,2026-12-09,2026-11-30,2026-12-02,2,O3,54.4,10.3,13.7,41,Normal,15.6,13.3,12.0,682,"latest measured day is 2026-11-30, not yesterday"
