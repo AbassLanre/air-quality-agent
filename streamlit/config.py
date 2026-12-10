@@ -34,9 +34,10 @@ def _secret(name):
         return ""
 
 
-AGENT_URL = _secret("AGENT_URL")
-AGENT_STUDIO_URL = _secret("AGENT_STUDIO_URL")
-AGENT_ACTIVITY_URL = _secret("AGENT_ACTIVITY_URL")
+AGENT_URL = ""
+AGENT_STUDIO_URL = "https://copilotstudio.microsoft.com/environments/Default-e757cfdd-1f35-4457-af8f-7c9c6b1437e3/bots/efecccb9-6ce3-f111-84e8-0022489e7eb6/overview"
+AGENT_ACTIVITY_URL = "https://copilotstudio.microsoft.com/environments/Default-e757cfdd-1f35-4457-af8f-7c9c6b1437e3/bots/efecccb9-6ce3-f111-84e8-0022489e7eb6/activity"
+
 
 # Forecast files
 FORECAST_URL = f"{BASE_URL}/forecast.csv"
