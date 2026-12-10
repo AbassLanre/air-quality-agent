@@ -2,7 +2,7 @@ name: Daily air quality run
 
 on:
   schedule:
-    - cron: "37 5,11 * * *"  # 05:37 and 11:37 UTC every day, so the data is ready by 06:00 and 12:00
+    - cron: "37 5,11 0 * *"  # 05:37 and 11:37 UTC every day, so the data is ready by 06:00 and 12:00
     # Deliberately NOT on the hour. GitHub delays or drops scheduled runs at busy times, and the start
     # of every hour is the busiest (GitHub Docs, "schedule" event). At "0 6,12" only one run a day
     # started, 9 or more hours late (3 to 8 Dec). If a run is still missing, use the "Run workflow" button.
