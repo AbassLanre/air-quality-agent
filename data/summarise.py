@@ -8,6 +8,7 @@ Run from the project folder, after fetch.py:
     python data/summarise.py --date 2026-11-12   summary for any earlier day (used for test days)
 
 Reads:   data/processed/air_hourly.csv and weather_hourly.csv   (made by fetch.py)
+         data/processed/model_air_hourly.csv   backup model, only if fetch.py could get it
 Writes:  data/processed/summary.csv         the day's summary, one row per pollutant  <- agents read this
          data/processed/daily.csv           one row per day and pollutant (history for the charts)
          data/processed/summary_report.txt  short text version  <- paste this into the chat
@@ -29,6 +30,17 @@ How each number is made (so anyone can check it):
   - daqi_max        highest official Daily Air Quality Index (1-10) for that pollutant across
                     all London Air sites that day (blank if not published yet).
   - All times are GMT. All numbers come from code; the agents never calculate.
+
+WHEN LONDON AIR IS DOWN (the backup)
+  If a pollutant has no measured average for one of the last 14 days, and the Open-Meteo air
+  quality model has that day, the day is ESTIMATED:
+      estimate = intercept + slope x the model's daily average
+  The straight line is fitted on every day of the past year that has both a measured and a
+  modelled value, so the estimate sits on our monitors' scale. Its typical error is tested
+  honestly: each of the last 90 such days is estimated from the days before it only.
+  Estimated days are marked (daily.csv: estimated = True; summary.csv: data_note is filled in).
+  They are never used as history: links, patterns and the percentile ranking use measured days.
+  As soon as London Air supplies the day, the measured value replaces the estimate.
 """
 import argparse
 import datetime as dt
@@ -37,6 +49,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -47,6 +60,8 @@ RAW = ROOT / "raw"
 WINDOW_DAYS = 365
 MIN_HOURS = 18            # 75% of a day
 MIN_DAYS_FOR_LINK = 30    # fewer days than this -> no link reported
+ESTIMATE_DAYS = 14        # only days this recent can be estimated from the backup model
+ESTIMATE_TEST_DAYS = 90   # days used to measure how far off the estimates usually are
 POLLUTANTS = ["NO2", "PM2.5", "PM10", "O3"]
 DAQI_CODES = {"NO2": "NO2", "PM2.5": "PM25", "PM10": "PM10", "O3": "O3"}
 WEATHER_LINKS = {"link_wind": "wind_avg_kmh", "link_rain": "rain_total_mm",
@@ -55,7 +70,7 @@ COLUMNS = ["city", "date", "pollutant", "avg_ugm3", "peak_ugm3", "peak_hour",
            "sites_reporting", "sites_missing", "wind_avg_kmh", "rain_total_mm",
            "temp_avg_c", "mixing_height_m", "link_wind", "link_rain", "link_temp",
            "link_mixing", "typical_peak_hour", "weekday_vs_weekend_pct", "today_percentile",
-           "daqi_max", "window_days"]
+           "daqi_max", "window_days", "data_note"]
 
 
 def as_list(x):
@@ -74,11 +89,58 @@ def load():
     air["date"] = air.time_gmt.dt.date
     air["hour"] = air.time_gmt.dt.hour
     weather["date"] = weather.time_gmt.dt.date
-    return air, weather
+    try:                                  # the backup is optional
+        model = pd.read_csv(PROCESSED / "model_air_hourly.csv", parse_dates=["time_gmt"])
+    except FileNotFoundError:
+        model = None
+    return air, weather, model
+
+
+# ------------------------------------------------------------------ backup estimates
+def add_estimates(daily, model):
+    """Estimate recent days London Air could not supply, from the backup model. See the top."""
+    daily = daily.assign(estimated=False)
+    info = {}
+    if model is None or model.empty:
+        return daily, info
+    model = model.assign(date=model.time_gmt.dt.date)
+    last_day = model.date.max()
+    recent = {last_day - dt.timedelta(days=i) for i in range(ESTIMATE_DAYS)}
+    new_rows = []
+    for p in POLLUTANTS:
+        if p not in model:
+            continue
+        g = model.groupby("date")[p].agg(["mean", "count"])
+        model_day = g.loc[g["count"] >= MIN_HOURS, "mean"]
+        measured = daily[daily.pollutant == p].set_index("date").avg_ugm3.dropna()
+        both = pd.concat([measured.rename("measured"), model_day.rename("model")],
+                         axis=1).dropna().sort_index()
+        missing = sorted(d for d in recent if d in model_day.index and d not in measured.index)
+        if not missing or len(both) < MIN_DAYS_FOR_LINK:
+            continue
+        slope, intercept = np.polyfit(both.model, both.measured, 1)
+        misses = []                       # honest test: only the days before each day are used
+        for d in both.index[-ESTIMATE_TEST_DAYS:]:
+            before = both.loc[both.index < d]
+            if len(before) < MIN_DAYS_FOR_LINK:
+                continue
+            s, i = np.polyfit(before.model, before.measured, 1)
+            misses.append(abs(i + s * both.model[d] - both.measured[d]))
+        for d in missing:
+            new_rows.append({"pollutant": p, "date": d, "sites_reporting": 0, "estimated": True,
+                             "avg_ugm3": max(0.0, intercept + slope * model_day[d])})
+        info[p] = {"days": missing, "paired_days": len(both),
+                   "typical_error": round(float(np.mean(misses)), 1) if misses else None}
+    if new_rows:
+        daily = (pd.concat([daily, pd.DataFrame(new_rows)], ignore_index=True)
+                 .sort_values(["pollutant", "date"]).reset_index(drop=True))
+        daily["sites_reporting"] = daily.sites_reporting.astype(int)
+        daily["estimated"] = daily.estimated.astype(bool)
+    return daily, info
 
 
 # ------------------------------------------------------------------ daily tables
-def build_daily(air, weather):
+def build_daily(air, weather, model=None):
     site_day = (air.groupby(["pollutant", "site_code", "date"]).value_ugm3
                 .agg(site_mean="mean", hours="count").reset_index())
     valid = site_day[site_day.hours >= MIN_HOURS]
@@ -87,6 +149,7 @@ def build_daily(air, weather):
     daily = (valid.groupby(["pollutant", "date"])
              .agg(avg_ugm3=("site_mean", "mean"), sites_reporting=("site_code", "nunique"))
              .reset_index())
+    daily, estimates = add_estimates(daily, model)
 
     wday = (weather.groupby("date")
             .agg(wind_avg_kmh=("wind_speed_10m", "mean"),
@@ -98,7 +161,7 @@ def build_daily(air, weather):
     wday = wday[wday.weather_hours >= MIN_HOURS].drop(columns="weather_hours")
 
     daily = daily.merge(wday, on="date", how="left")
-    return daily, valid, panel_size, wday
+    return daily, valid, panel_size, wday, estimates
 
 
 # ------------------------------------------------------------------ official index
@@ -107,7 +170,7 @@ def fetch_daqi(date):
     url = (f"https://api.erg.ic.ac.uk/AirQuality/Daily/MonitoringIndex/"
            f"GroupName=London/Date={date}/Json")
     try:
-        data = requests.get(url, timeout=60).json()
+        data = requests.get(url, timeout=20).json()
     except Exception as e:
         print(f"   (official index not available: {e})")
         return {}
@@ -124,15 +187,18 @@ def fetch_daqi(date):
 
 
 # ------------------------------------------------------------------ summary
-def summarise(target, air, daily, valid, panel_size, wday):
+def summarise(target, air, daily, valid, panel_size, wday, estimates=None):
+    estimates = estimates or {}
     start = target - dt.timedelta(days=WINDOW_DAYS - 1)
     daqi = fetch_daqi(target)
     weather_today = wday[wday.date == target]
     rows, missing_names = [], {}
 
     for p in POLLUTANTS:
-        hist = daily[(daily.pollutant == p) & (daily.date >= start) & (daily.date <= target)]
-        today = hist[hist.date == target]
+        window = daily[(daily.pollutant == p) & (daily.date >= start) & (daily.date <= target)]
+        today = window[window.date == target]
+        hist = window[~window.estimated]          # history = measured days only
+        is_estimate = bool(len(today) and today.estimated.iloc[0])
         hours_today = air[(air.pollutant == p) & (air.date == target)].dropna(subset=["value_ugm3"])
         hours_window = air[(air.pollutant == p) & (air.date >= start) & (air.date <= target)]
 
@@ -144,7 +210,13 @@ def summarise(target, air, daily, valid, panel_size, wday):
         if not today.empty:
             row["avg_ugm3"] = round(today.avg_ugm3.iloc[0], 1)
             avg_today = today.avg_ugm3.iloc[0]
-            row["today_percentile"] = int(round(100 * (hist.avg_ugm3 <= avg_today).mean()))
+            ranked = pd.concat([hist.avg_ugm3, today.avg_ugm3]) if is_estimate else hist.avg_ugm3
+            row["today_percentile"] = int(round(100 * (ranked <= avg_today).mean()))
+        if is_estimate:
+            err = estimates.get(p, {}).get("typical_error")
+            row["data_note"] = ("London Air sent no measurements for this day; avg_ugm3 is an "
+                                "estimate from the Open-Meteo air quality model, adjusted to our "
+                                "monitors" + (f" (typical error {err} µg/m³)" if err else ""))
         if not hours_today.empty:
             peak = hours_today.loc[hours_today.value_ugm3.idxmax()]
             row["peak_ugm3"] = round(peak.value_ugm3, 1)
@@ -196,8 +268,8 @@ def main():
         print()
 
     print("Reading data/processed/ ...")
-    air, weather = load()
-    daily, valid, panel_size, wday = build_daily(air, weather)
+    air, weather, model = load()
+    daily, valid, panel_size, wday, estimates = build_daily(air, weather, model)
 
     latest = daily.dropna(subset=["avg_ugm3"]).date.max()
     target = dt.date.fromisoformat(args.date) if args.date else latest
@@ -205,7 +277,7 @@ def main():
         raise SystemExit(f"No data for {target}. Choose a date between {daily.date.min()} and {latest}.")
 
     print(f"Summarising {target} (links over the {WINDOW_DAYS} days up to that date) ...")
-    summary, missing = summarise(target, air, daily, valid, panel_size, wday)
+    summary, missing = summarise(target, air, daily, valid, panel_size, wday, estimates)
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     summary.to_csv(PROCESSED / "summary.csv", index=False)
@@ -213,7 +285,14 @@ def main():
 
     lines = [f"Summary for London, {target}  (made {dt.datetime.now():%Y-%m-%d %H:%M})", ""]
     with pd.option_context("display.width", 250, "display.max_columns", 30):
-        lines.append(summary.drop(columns=["city", "date"]).to_string(index=False))
+        lines.append(summary.drop(columns=["city", "date", "data_note"]).to_string(index=False))
+    if estimates:
+        lines += ["", "ESTIMATED, NOT MEASURED (London Air sent no data for these days; values come "
+                      "from the Open-Meteo air quality model, adjusted to our monitors):"]
+        for p, e in estimates.items():
+            span = str(e["days"][0]) if len(e["days"]) == 1 else f"{e['days'][0]} to {e['days'][-1]}"
+            lines.append(f"   {p:6} {span}, {len(e['days'])} day(s), typical error "
+                         f"{e['typical_error']} µg/m³")
     lines += ["", "Panel sites without a full day of data:"]
     lines += [f"   {p:6} {', '.join(missing[p]) if missing[p] else 'none'}" for p in POLLUTANTS]
     if summary.daqi_max.isna().all():

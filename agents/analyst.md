@@ -20,6 +20,9 @@ You receive two tables and a list:
      A negative value means more of that weather factor goes with
      less pollution.
    - daqi_max: the highest Daily Air Quality Index value that day
+   - data_note: blank on a normal day. If it has text, London Air
+     sent no measurements and avg_ugm3 and today_percentile for
+     that row are estimates from a backup model, not measurements.
 2. The forecast table (if there is one), one row per pollutant and
    day: target_date, lead_days (1 = today, 2 = tomorrow),
    predicted_ugm3, predicted_percentile, likely_level,
@@ -88,6 +91,9 @@ Rules:
   be less representative. If you were not given the missing-sites
   list, give the number from sites_missing instead, e.g.
   (NO2 sites_missing = 2).
+- If a summary row you use has a data_note, end that bullet with
+  the exact sentence "This figure is an estimate, not a
+  measurement."
 - If a forecast row you use has a note, repeat the note in that
   bullet.
 - Do not mention likely_level or rate how serious a day is; the

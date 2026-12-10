@@ -41,6 +41,7 @@ from code; the agents never calculate.
 | today_percentile | % of the past 365 days with an average at or below this day's average. 91 = worse than 91% of days | 0 to 100 |
 | daqi_max | Highest official Daily Air Quality Index for this pollutant across all London Air sites that day. Blank if not published yet | 1 to 10 |
 | window_days | Days of history behind the link figures | count |
+| data_note | Blank on a normal day. Filled in when London Air sent no measurements for this pollutant and day: then `avg_ugm3` and `today_percentile` are estimates from the Open-Meteo air quality model, adjusted to our monitors, and the peak, site counts and official index are blank or zero | text |
 
 Links are correlations: they show that two things move together, not that one causes the other.
 See `data/limitations.md`.

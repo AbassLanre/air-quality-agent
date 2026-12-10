@@ -62,7 +62,8 @@ Rules:
   "will be"; say "is forecast to be".
 - Confidence, for the action day:
   - low: a forecast note (for example "did not beat the simple
-    guess", "replay", "not yesterday" or "no forecast was made")
+    guess", "replay", "not yesterday", "starts from estimated
+    values" or "no forecast was made")
     applies to the action day's deciding pollutant on the action
     day's date, or both forecast days are unavailable. A note for a
     different date or a different pollutant does not count.

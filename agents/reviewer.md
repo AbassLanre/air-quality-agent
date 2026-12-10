@@ -73,6 +73,8 @@ just the first one.
   - it predicts something the forecast table does not say, or claims the
     forecast weather explains the forecast
   - a forecast row used has a note and the bullet does not repeat it
+- ESTIMATE: the summary row a bullet uses has a data_note, but the bullet
+  does not say the figure is an estimate, or calls it measured.
 - OFF_ROLE: the bullet gives advice, health guidance, a seriousness rating
   or a likely_level.
 - FORMAT: fewer than 3 or more than 5 bullets, no date line, paragraphs, or
@@ -89,6 +91,8 @@ pass; never reject them:
   year of measured days.
 - "typically within N µg/m³" or "with a typical error of N µg/m³" for
   typical_error_ugm3.
+- "This figure is an estimate, not a measurement." after a figure from a
+  summary row that has a data_note.
 - "those figures may be less representative" in the bullet that names
   missing sites, when sites_missing or the site list is given.
 

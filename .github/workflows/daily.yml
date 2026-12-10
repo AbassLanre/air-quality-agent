@@ -35,6 +35,30 @@ jobs:
       - name: Fetch and summarise
         run: python data/summarise.py --fetch
 
+      - name: Stop if the new data is older than what is already published
+        # If London Air is down, the newest day we can summarise goes backwards. Publishing that
+        # would make the agents and the page show old days as if they were new (9 and 10 Dec:
+        # the summary fell back from 7 Dec to 30 Nov). A red run here means: nothing was published.
+        run: |
+          python - <<'PY'
+          import csv, sys
+          from pathlib import Path
+
+          def day(path):
+              path = Path(path)
+              if not path.exists():
+                  return ""
+              rows = list(csv.DictReader(path.read_text(encoding="utf-8").splitlines()))
+              return rows[0]["date"] if rows else ""
+
+          new, published = day("data/processed/summary.csv"), day("data/latest/summary.csv")
+          print(f"New summary date: {new}. Already published: {published or 'nothing'}.")
+          if published and new < published:
+              print(f"::error::New data only reaches {new}, older than the published {published}. "
+                    "London Air probably did not answer. Nothing was published; run again later.")
+              sys.exit(1)
+          PY
+
       - name: Copy summary to the public folder
         run: |
           mkdir -p data/latest

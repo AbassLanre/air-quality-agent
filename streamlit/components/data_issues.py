@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 
 
@@ -6,7 +7,20 @@ def show_data_issues(summary, report_info):
 
     problems = 0
 
-    for _, row in summary.iterrows():
+    # Backup estimates: say it once, instead of "0 sites" for every pollutant.
+    estimated = (
+        summary["data_note"].notna() if "data_note" in summary
+        else pd.Series(False, index=summary.index)
+    )
+    if estimated.any():
+        problems += 1
+        names = ", ".join(summary.loc[estimated, "pollutant"])
+        st.warning(
+            f"**{names}:** London Air sent no measurements for this day. The averages are "
+            "estimates from the Open-Meteo air quality model, adjusted to our monitors."
+        )
+
+    for _, row in summary[~estimated].iterrows():
         pollutant = row["pollutant"]
         reporting = int(row["sites_reporting"])
         missing = int(row["sites_missing"])

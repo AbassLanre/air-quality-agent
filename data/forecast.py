@@ -32,6 +32,12 @@ HOW WE KNOW HOW GOOD IT IS (the backtest, run every time)
   Known weakness: the backtest uses the weather that actually happened, but live forecasts use
   forecast weather, which can be wrong. So live errors will usually be a bit larger.
 
+ESTIMATED DAYS (London Air down)
+  summarise.py may fill the most recent days with estimates from a backup model (daily.csv,
+  estimated = True). Those days are used ONLY as the "last day" and "last 3 days" clues, so a
+  forecast can still be made. They are never used to train the models, to test them, or as
+  history for the percentile. Every forecast row that leans on an estimate says so in its note.
+
 RULES
   Numbers come from code; the agents never calculate or predict.
   Nothing is filled in: if a clue is missing, no forecast is made for that row and the note says why.
@@ -78,15 +84,21 @@ COLUMNS = ["city", "made_on", "based_on_date", "target_date", "lead_days", "poll
 
 # ------------------------------------------------------------------ data
 def load():
-    """Daily pollution (one column per pollutant) and daily weather, one row per date."""
+    """Daily pollution (one column per pollutant), which of it is estimated, and daily weather."""
     try:
         d = pd.read_csv(PROCESSED / "daily.csv", parse_dates=["date"])
     except FileNotFoundError:
         raise SystemExit("data/processed/daily.csv not found. Run  python data/summarise.py --fetch  first.")
     days = pd.date_range(d.date.min(), d.date.max(), freq="D", name="date")
     pollution = d.pivot_table(index="date", columns="pollutant", values="avg_ugm3").reindex(days)
+    if "estimated" in d:                  # True where the value is a backup estimate
+        flag = d.assign(estimated=d.estimated.astype(str).str.lower().eq("true").astype(float))
+        estimated = (flag.pivot_table(index="date", columns="pollutant", values="estimated")
+                     .reindex(days).fillna(0).astype(bool))
+    else:
+        estimated = pd.DataFrame(False, index=days, columns=pollution.columns)
     weather = d.drop_duplicates("date").set_index("date")[WEATHER].reindex(days)
-    return pollution, weather
+    return pollution, estimated, weather
 
 
 def build_table(series, weather, lead):
@@ -218,8 +230,9 @@ def main():
     parser.add_argument("--backtest-days", type=int, default=BACKTEST_DAYS)
     args = parser.parse_args()
 
-    pollution, weather = load()
-    latest = pollution.dropna(how="all").index.max()
+    pollution, estimated, weather = load()
+    measured = pollution.where(~estimated.reindex(columns=pollution.columns, fill_value=False))
+    latest = pollution.dropna(how="all").index.max()      # may be an estimated day
     replay = args.based_on is not None
     base = pd.Timestamp(args.based_on) if replay else latest
     if replay and not (pollution.index.min() <= base <= latest):
@@ -241,7 +254,18 @@ def main():
     print(f"Forecasting from {base.date()} (backtest over the last {args.backtest_days} days) ...")
     rows, scores, bt_days = [], [], []
     for p in POLLUTANTS:
-        series = pollution[p] if p in pollution else pd.Series(np.nan, index=pollution.index)
+        blank = pd.Series(np.nan, index=pollution.index)
+        series = measured[p] if p in measured else blank      # measured only: train, test, rank
+        clues = pollution[p] if p in pollution else blank     # measured + estimated: clues only
+        used = pd.date_range(base - pd.Timedelta(days=2), base)
+        est_days = [d.date() for d in used if p in estimated and d in estimated.index
+                    and estimated.at[d, p]]
+        est_note = ""
+        if est_days:
+            span = (str(est_days[0]) if len(est_days) == 1
+                    else f"{est_days[0]} to {est_days[-1]}")
+            est_note = (f"London Air sent no {p} measurements for {span}; this forecast starts "
+                        "from estimated values")
         for lead, target in zip(LEADS, targets):
             table = build_table(series, weather, lead)
 
@@ -252,9 +276,9 @@ def main():
                 bt_days.append(days.assign(pollutant=p))
 
             w = fw.loc[target] if target in fw.index else pd.Series(dtype=float)
-            x = clues_for(series, w, base, target)
+            x = clues_for(clues, w, base, target)
             model = train(table, base)
-            notes = [n for n in (weather_note, stale_note) if n]
+            notes = [n for n in (weather_note, stale_note, est_note) if n]
 
             pred = pct = None
             if model is None:

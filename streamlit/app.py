@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+import pandas as pd
 import streamlit as st
 
 from loaders import (
@@ -18,6 +21,7 @@ from components.weather_strip import show_weather_strip
 from components.weather_links import show_weather_links
 from components.daily_pattern import show_daily_pattern
 from components.data_issues import show_data_issues
+from helpers import today_london
 
 st.set_page_config(
     page_title="London air quality",
@@ -43,14 +47,27 @@ report_info = parse_report(load_report())
 summary_ok = summary is not None and not summary.empty
 
 # --- Forecast first -----------------------------------------------------
-show_stale_banner(forecast)
+show_stale_banner(forecast, summary if summary_ok else None)
 show_forecast_cards(forecast)
 show_forecast_chart(forecast, daily)
 
 show_ask_agent()
 
 # --- Yesterday, measured ------------------------------------------------
-st.header("Yesterday, measured")
+measured_day = None
+if summary_ok:
+    measured_day = pd.to_datetime(summary["date"].iloc[0]).date()
+
+is_estimate = summary_ok and "data_note" in summary and summary["data_note"].notna().any()
+
+if is_estimate:
+    # Never call an estimate "measured".
+    st.header(f"{measured_day.day} {measured_day:%B %Y}: estimated, not measured")
+elif measured_day is None or measured_day == today_london() - timedelta(days=1):
+    st.header("Yesterday, measured")
+else:
+    # Never call an older day "yesterday".
+    st.header(f"Latest measured day: {measured_day.day} {measured_day:%B %Y}")
 
 if summary_ok:
     show_headline(summary)

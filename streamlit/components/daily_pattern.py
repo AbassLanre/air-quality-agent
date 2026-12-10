@@ -1,3 +1,4 @@
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -7,6 +8,8 @@ NEUTRAL = "#5B6770"
 
 
 def hour_text(hour):
+    if pd.isna(hour):          # no hourly values that day (for example an estimated day)
+        return "no data"
     return f"{int(hour):02d}:00"
 
 

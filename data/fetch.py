@@ -18,6 +18,10 @@ DATA SOURCES (none needs a key)
   3. Open-Meteo Forecast API (last 14 days)                    - MODELLED, hourly
        https://api.open-meteo.com/v1/forecast
        Fills the most recent days when the archive has not caught up.
+  4. Open-Meteo Air Quality API (CAMS model)                    - MODELLED, hourly  (BACKUP ONLY)
+       https://air-quality-api.open-meteo.com/v1/air-quality
+       NO2, PM2.5, PM10 and O3 for central London. Never mixed into the measured tables.
+       summarise.py uses it only to ESTIMATE days London Air could not supply, and labels them.
   (The official daily air quality index, DAQI, is fetched by summarise.py, not here.)
 
 TIME: every table is on one clock, GMT, one row per hour, so "Tuesday 08:00" in air quality,
@@ -27,6 +31,7 @@ WRITES (data/processed/, not committed)
     air_hourly.csv       site_code, site_type, pollutant, time_gmt, value_ugm3
     weather_hourly.csv   time_gmt + one column per weather variable
     hourly_merged.csv    ONE ROW PER HOUR with everything side by side (input for the forecast)
+    model_air_hourly.csv time_gmt + one column per pollutant, from the backup model (if it answered)
     fetch_report.txt     coverage and sources  <- paste this into the chat
 """
 import argparse
@@ -73,6 +78,12 @@ WEATHER_VARS = [
 LAQN = "https://api.erg.ic.ac.uk/AirQuality"                  # <- UPDATE HERE if the source moves
 OPEN_METEO_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
 OPEN_METEO_RECENT = "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_AIR = "https://air-quality-api.open-meteo.com/v1/air-quality"   # backup, modelled
+MODEL_AIR_VARS = {"nitrogen_dioxide": "NO2", "pm2_5": "PM2.5", "pm10": "PM10", "ozone": "O3"}
+
+LAQN_TIMEOUT = 20        # seconds to wait for one London Air answer (it normally takes 1 to 3)
+LAQN_TRIES = 2
+LAQN_GIVE_UP_AFTER = 4   # this many failures in a row = London Air is down; stop asking
 
 ROOT = Path(__file__).parent
 RAW = ROOT / "raw"
@@ -87,10 +98,10 @@ def as_list(x):
     return x if isinstance(x, list) else [x]
 
 
-def get_json(url, params=None, tries=3):
+def get_json(url, params=None, tries=3, timeout=120):
     for attempt in range(1, tries + 1):
         try:
-            r = requests.get(url, params=params, timeout=120)
+            r = requests.get(url, params=params, timeout=timeout)
             r.raise_for_status()
             return r.json()
         except Exception as e:
@@ -113,6 +124,10 @@ def utc_today():
 
 
 # ------------------------------------------------------------------ air
+USED_SAVED_COPY = []   # site-pollutant-months where the download failed and an older copy was used
+LAQN_FAILS = {"in_a_row": 0, "gave_up": False}
+
+
 def fetch_month(site, species, month, today):
     """Download one site-pollutant-month, using the cache when possible."""
     next_month = (month.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
@@ -122,10 +137,33 @@ def fetch_month(site, species, month, today):
         return json.loads(path.read_text(encoding="utf-8"))
     url = (f"{LAQN}/Data/SiteSpecies/SiteCode={site}/SpeciesCode={species}"
            f"/StartDate={month}/EndDate={min(next_month, today)}/Json")  # EndDate is exclusive
-    data = get_json(url)
+    if LAQN_FAILS["gave_up"]:
+        data = None           # London Air is down: do not wait another 40 seconds per file
+    else:
+        data = get_json(url, tries=LAQN_TRIES, timeout=LAQN_TIMEOUT)
+        LAQN_FAILS["in_a_row"] = 0 if data is not None else LAQN_FAILS["in_a_row"] + 1
+        if LAQN_FAILS["in_a_row"] >= LAQN_GIVE_UP_AFTER and not LAQN_FAILS["gave_up"]:
+            LAQN_FAILS["gave_up"] = True
+            print(f"   London Air failed {LAQN_GIVE_UP_AFTER} times in a row: treating it as down "
+                  "and using saved copies for the rest of this run")
+    if data is not None and path.exists():
+        # An answer with fewer hours than the copy we already have is a bad answer (the API
+        # sometimes replies with an empty month). Treat it like a failed download.
+        hours = lambda d: len(as_list((d.get("RawAQData") or {}).get("Data")))
+        try:
+            if hours(data) < hours(json.loads(path.read_text(encoding="utf-8"))):
+                data = None
+        except Exception:
+            pass
     if data is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data), encoding="utf-8")
+    elif path.exists():
+        # The download failed (London Air down or slow). Use the copy saved by an earlier run, so
+        # we keep the days we already had instead of losing the whole month.
+        print(f"   using the saved copy of {path.name} (download failed)")
+        USED_SAVED_COPY.append(f"{site} {species} {month:%Y-%m}")
+        data = json.loads(path.read_text(encoding="utf-8"))
     return data
 
 
@@ -157,6 +195,32 @@ def fetch_air(start, today):
     air = air.drop_duplicates(["site_code", "pollutant", "time_gmt"]).sort_values(
         ["pollutant", "site_code", "time_gmt"])
     return air, failed
+
+
+# ------------------------------------------------------------------ backup: modelled air quality
+def fetch_model_air(start, today):
+    """Hourly MODELLED NO2, PM2.5, PM10 and O3 for central London (Open-Meteo, CAMS model).
+
+    This is the backup for days London Air cannot supply. It is saved in its own file and never
+    mixed into air_hourly.csv. Returns None if the backup did not answer either.
+    """
+    print("Backup: Open-Meteo modelled air quality ...")
+    data = get_json(OPEN_METEO_AIR, {
+        "latitude": LAT, "longitude": LON, "timezone": "GMT",
+        "hourly": ",".join(MODEL_AIR_VARS),
+        "start_date": str(start), "end_date": str(today - dt.timedelta(days=1))}, timeout=60)
+    path = PROCESSED / "model_air_hourly.csv"
+    if data is None or "hourly" not in data:
+        if path.exists():
+            path.unlink()                 # never leave an old backup file looking current
+        print("   backup not available; missing days will stay blank")
+        return None
+    m = pd.DataFrame(data["hourly"]).rename(columns={"time": "time_gmt", **MODEL_AIR_VARS})
+    m["time_gmt"] = pd.to_datetime(m["time_gmt"])
+    m = m[(m.time_gmt >= pd.Timestamp(start)) & (m.time_gmt < pd.Timestamp(today))]
+    m = m[["time_gmt"] + list(MODEL_AIR_VARS.values())].sort_values("time_gmt")
+    m.to_csv(path, index=False)
+    return m
 
 
 # ------------------------------------------------------------------ weather + boundary layer
@@ -251,6 +315,7 @@ def main():
     print(f"Downloading {start} to {today - dt.timedelta(days=1)} ({days} days)\n")
 
     air, failed = fetch_air(start, today)
+    model_air = fetch_model_air(start, today)
     weather = fetch_weather(start, today)
     merged = build_hourly(air, weather, start, today)
 
@@ -283,7 +348,12 @@ def main():
     lines += [f"   {c:15} {share(ok[c]):5.1f}%" for c in ok]
     lines.append(f"   {'ALL THREE':15} {share(ok.all(axis=1)):5.1f}%   <- hours usable for the forecast")
     lines += ["", f"Rows saved: air {len(air):,}, weather {len(weather):,}, merged {len(merged):,}",
-              f"Failed downloads: {', '.join(failed) if failed else 'none'}"]
+              f"Failed downloads: {', '.join(failed) if failed else 'none'}",
+              "Download failed, older saved copy used: "
+              f"{', '.join(sorted(USED_SAVED_COPY)) if USED_SAVED_COPY else 'none'}",
+              f"Latest measured hour (London Air): {air.dropna(subset=['value_ugm3']).time_gmt.max()}",
+              "Backup model (Open-Meteo air quality): "
+              + (f"{len(model_air):,} hours saved" if model_air is not None else "not available")]
     report = "\n".join(lines)
     (PROCESSED / "fetch_report.txt").write_text(report, encoding="utf-8")
     print("\n" + report)

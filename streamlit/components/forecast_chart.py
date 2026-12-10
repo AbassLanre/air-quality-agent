@@ -39,6 +39,11 @@ def show_forecast_chart(forecast, daily):
     measured = daily[daily["pollutant"] == pollutant].copy()
     measured["date"] = pd.to_datetime(measured["date"])
     measured = measured.sort_values("date").tail(DAYS_SHOWN)
+    # Days London Air could not supply are backup estimates: drawn hollow, never as measurements.
+    if "estimated" in measured:
+        is_estimate = measured["estimated"].astype(str).str.lower().eq("true")
+    else:
+        is_estimate = pd.Series(False, index=measured.index)
 
     fc = forecast[forecast["pollutant"] == pollutant].copy()
     fc["target_date"] = pd.to_datetime(fc["target_date"])
@@ -79,8 +84,13 @@ def show_forecast_chart(forecast, daily):
             mode="lines+markers",
             name="Measured",
             line=dict(color=colour, width=3),
-            marker=dict(size=7),
-            hovertemplate="Measured %{x|%a %d %b}: %{y:.1f} µg/m³<extra></extra>",
+            marker=dict(
+                size=[10 if e else 7 for e in is_estimate],
+                symbol=["circle-open" if e else "circle" for e in is_estimate],
+                line=dict(width=2, color=colour),
+            ),
+            customdata=["Estimated, not measured" if e else "Measured" for e in is_estimate],
+            hovertemplate="%{customdata} %{x|%a %d %b}: %{y:.1f} µg/m³<extra></extra>",
         )
     )
 
@@ -129,4 +139,10 @@ def show_forecast_chart(forecast, daily):
         f"Solid line: measured daily averages for the last {DAYS_SHOWN} days. "
         f"Dashed line: forecast made on {fc['made_on'].iloc[0]}, with the "
         "typical error shaded around it."
+        + (
+            " Hollow circles are days London Air sent no data for: estimates from the "
+            "Open-Meteo air quality model, not measurements."
+            if is_estimate.any()
+            else ""
+        )
     )
