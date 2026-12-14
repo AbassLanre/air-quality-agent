@@ -17,18 +17,46 @@ def _worst_level(levels):
     return max(levels, key=rank)
 
 
+def _merge_notes(pairs, n_rows):
+    """Turn (pollutant, note) pairs into as few lines as possible.
+
+    A note can hold several parts joined by "; ". A part that is the same for several
+    pollutants (apart from the pollutant's own name) is written once. A part shared by
+    every pollutant on the card needs no pollutant label in front of it.
+    """
+    groups = {}  # part with the pollutant swapped for {p} -> pollutants that have it
+    for pollutant, note in pairs:
+        for part in str(note).split("; "):
+            key = part.strip().replace(pollutant, "{p}")
+            if key and pollutant not in groups.setdefault(key, []):
+                groups[key].append(pollutant)
+
+    lines = []  # [pollutants, text]; parts with the same pollutants share a line
+    for key, pollutants in groups.items():
+        text = key.replace("{p}", ", ".join(pollutants))
+        if lines and lines[-1][0] == pollutants:
+            lines[-1][1] += "; " + text
+        else:
+            lines.append([pollutants, text])
+
+    out = []
+    for pollutants, text in lines:
+        if len(pollutants) == n_rows and n_rows > 1:
+            out.append(text[0].upper() + text[1:])
+        else:
+            names = ", ".join(POLLUTANT_NAMES.get(p, p) for p in pollutants)
+            out.append(f"{names}: {text}")
+    return out
+
+
 def _show_notes(rows):
-    """Forecast notes, one line per pollutant, straight from the file."""
+    """Forecast notes straight from the file, with repeated notes shown once."""
     if rows.empty:
         return
     noted = rows.dropna(subset=["note"])
-    # The same note on every row (e.g. "no forecast was made") is shown once.
-    if len(noted) > 1 and len(noted) == len(rows) and noted["note"].nunique() == 1:
-        st.caption(str(noted["note"].iloc[0]))
-        return
-    for _, row in noted.iterrows():
-        name = POLLUTANT_NAMES.get(row["pollutant"], row["pollutant"])
-        st.caption(f"{name}: {row['note']}")
+    pairs = list(zip(noted["pollutant"], noted["note"]))
+    for line in _merge_notes(pairs, len(rows)):
+        st.caption(line)
 
 
 def _show_day(label, day_date, rows):

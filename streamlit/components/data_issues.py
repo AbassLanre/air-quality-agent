@@ -38,7 +38,10 @@ def show_data_issues(summary, report_info):
 
     if summary["daqi_max"].isna().any():
         problems += 1
-        st.info("The official air quality index was not published for some pollutants.")
+        st.info(
+            "The official air quality index was not available for some pollutants "
+            "(not published yet, or London Air could not be reached)."
+        )
 
     if problems == 0:
         st.success("All monitoring sites reported and the official index was published.")

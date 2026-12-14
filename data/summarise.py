@@ -296,7 +296,8 @@ def main():
     lines += ["", "Panel sites without a full day of data:"]
     lines += [f"   {p:6} {', '.join(missing[p]) if missing[p] else 'none'}" for p in POLLUTANTS]
     if summary.daqi_max.isna().all():
-        lines.append("\nNote: the official daily index for this date is not published yet.")
+        lines.append("\nNote: the official daily index for this date is not available "
+                     "(not published yet, or London Air could not be reached).")
     report = "\n".join(lines)
     (PROCESSED / "summary_report.txt").write_text(report, encoding="utf-8")
     print("\n" + report)

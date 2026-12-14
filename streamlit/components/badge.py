@@ -19,7 +19,7 @@ def index_badge(value):
     """Return a small coloured label as HTML for the official index."""
     if pd.isna(value):
         background, text_colour = "#E3E7EB", "#1B2733"
-        label = "Index not published"
+        label = "Index not available"
     else:
         value = int(value)
         background = DAQI_COLOURS.get(value, "#E3E7EB")
