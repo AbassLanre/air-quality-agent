@@ -1,4 +1,4 @@
-Summary for London, 2026-12-13  (made 2026-12-14 13:37)
+Summary for London, 2026-12-13  (made 2026-12-14 14:53)
 
 pollutant  avg_ugm3  peak_ugm3  peak_hour  sites_reporting  sites_missing  wind_avg_kmh  rain_total_mm  temp_avg_c  mixing_height_m  link_wind  link_rain  link_temp  link_mixing  typical_peak_hour  weekday_vs_weekend_pct  today_percentile  daqi_max  window_days
       NO2      26.4        NaN       <NA>                0              7          11.4            1.5         8.0              501      -0.62      -0.12      -0.21        -0.69                 19                      13                67      <NA>          359
@@ -18,4 +18,4 @@ Panel sites without a full day of data:
    PM10   BT4, CE2, CW3, HP1
    O3     HP1, KC1, TH6
 
-Note: the official daily index for this date is not published yet.
+Note: the official daily index for this date is not available (not published yet, or London Air could not be reached).
