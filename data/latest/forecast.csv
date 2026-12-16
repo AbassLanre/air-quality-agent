@@ -1,9 +1,9 @@
 city,made_on,based_on_date,target_date,lead_days,pollutant,predicted_ugm3,typical_error_ugm3,persistence_error_ugm3,predicted_percentile,likely_level,forecast_wind_kmh,forecast_rain_mm,forecast_temp_c,forecast_mixing_height_m,note
-London,2026-12-15,2026-12-14,2026-12-15,1,NO2,20.4,4.0,6.2,37,Normal,16.4,1.1,13.1,764,London Air sent no NO2 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
-London,2026-12-15,2026-12-14,2026-12-15,1,PM2.5,4.9,4.3,4.3,14,Normal,16.4,1.1,13.1,764,London Air sent no PM2.5 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values; in the backtest this model did not beat the simple guess
-London,2026-12-15,2026-12-14,2026-12-15,1,PM10,12.9,5.3,6.2,35,Normal,16.4,1.1,13.1,764,London Air sent no PM10 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
-London,2026-12-15,2026-12-14,2026-12-15,1,O3,57.4,7.9,9.6,49,Normal,16.4,1.1,13.1,764,London Air sent no O3 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
-London,2026-12-15,2026-12-14,2026-12-16,2,NO2,18.5,4.4,8.0,27,Normal,17.1,4.1,10.9,863,London Air sent no NO2 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
-London,2026-12-15,2026-12-14,2026-12-16,2,PM2.5,4.6,5.5,6.3,12,Normal,17.1,4.1,10.9,863,London Air sent no PM2.5 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
-London,2026-12-15,2026-12-14,2026-12-16,2,PM10,11.4,6.7,8.2,22,Normal,17.1,4.1,10.9,863,London Air sent no PM10 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
-London,2026-12-15,2026-12-14,2026-12-16,2,O3,58.4,10.0,14.1,51,Normal,17.1,4.1,10.9,863,London Air sent no O3 measurements for 2026-12-12 to 2026-12-14; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-16,1,NO2,18.4,4.0,6.2,27,Normal,16.4,3.3,11.1,887,London Air sent no NO2 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-16,1,PM2.5,4.4,4.3,4.3,9,Normal,16.4,3.3,11.1,887,London Air sent no PM2.5 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values; in the backtest this model did not beat the simple guess
+London,2026-12-16,2026-12-15,2026-12-16,1,PM10,11.4,5.3,6.2,22,Normal,16.4,3.3,11.1,887,London Air sent no PM10 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-16,1,O3,62.5,7.9,9.6,60,Normal,16.4,3.3,11.1,887,London Air sent no O3 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-17,2,NO2,27.3,4.4,8.0,71,Normal,10.6,0.0,8.3,567,London Air sent no NO2 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-17,2,PM2.5,10.1,5.5,6.3,73,Normal,10.6,0.0,8.3,567,London Air sent no PM2.5 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-17,2,PM10,18.6,6.7,8.2,70,Normal,10.6,0.0,8.3,567,London Air sent no PM10 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
+London,2026-12-16,2026-12-15,2026-12-17,2,O3,49.3,10.0,14.1,32,Normal,10.6,0.0,8.3,567,London Air sent no O3 measurements for 2026-12-13 to 2026-12-15; this forecast starts from estimated values
