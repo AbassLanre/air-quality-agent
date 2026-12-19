@@ -88,7 +88,7 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-12-15,1,24.59,22.5,28.3,Normal,Normal,NO2
 2026-12-16,1,24.02,20.3,24.59,Normal,Normal,NO2
 2026-12-17,1,32.09,26.5,24.02,Elevated,Normal,NO2
-2026-12-18,1,34.37,25.8,32.09,Elevated,Normal,NO2
+2026-12-18,1,32.65,25.8,32.09,Elevated,Normal,NO2
 2026-09-20,2,22.54,18.7,15.44,Normal,Normal,NO2
 2026-09-21,2,46.52,35.7,14.95,Serious,Serious,NO2
 2026-09-22,2,34.98,33.2,22.54,Serious,Elevated,NO2
@@ -178,7 +178,7 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-12-15,2,24.59,22.5,31.31,Normal,Normal,NO2
 2026-12-16,2,24.02,20.7,28.3,Normal,Normal,NO2
 2026-12-17,2,32.09,27.3,24.59,Elevated,Normal,NO2
-2026-12-18,2,34.37,22.6,24.02,Elevated,Normal,NO2
+2026-12-18,2,32.65,22.6,24.02,Elevated,Normal,NO2
 2026-09-20,1,7.19,6.6,4.8,Normal,Normal,PM2.5
 2026-09-21,1,10.32,13.4,7.19,Elevated,Elevated,PM2.5
 2026-09-22,1,9.04,13.0,10.32,Normal,Elevated,PM2.5
