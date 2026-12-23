@@ -88,7 +88,7 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-12-19,1,24.78,21.1,29.27,Normal,Normal,NO2
 2026-12-20,1,22.04,23.4,24.78,Normal,Normal,NO2
 2026-12-21,1,27.05,26.1,22.04,Normal,Normal,NO2
-2026-12-22,1,35.13,29.2,27.05,Elevated,Normal,NO2
+2026-12-22,1,35.0,29.2,27.05,Elevated,Normal,NO2
 2026-09-24,2,29.81,33.4,34.98,Elevated,Elevated,NO2
 2026-09-25,2,35.99,33.0,24.54,Serious,Elevated,NO2
 2026-09-26,2,29.42,29.2,29.81,Elevated,Elevated,NO2
@@ -178,7 +178,7 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-12-19,2,24.78,19.8,31.96,Normal,Normal,NO2
 2026-12-20,2,22.04,24.6,29.27,Normal,Normal,NO2
 2026-12-21,2,27.05,27.6,24.78,Normal,Normal,NO2
-2026-12-22,2,35.13,28.4,22.04,Elevated,Normal,NO2
+2026-12-22,2,35.0,28.4,22.04,Elevated,Normal,NO2
 2026-09-24,1,7.14,11.3,6.74,Normal,Elevated,PM2.5
 2026-09-25,1,10.5,11.7,7.14,Elevated,Elevated,PM2.5
 2026-09-26,1,7.06,12.2,10.5,Normal,Elevated,PM2.5
@@ -623,9 +623,9 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-12-14,1,65.99,50.8,50.59,Normal,Normal,O3
 2026-12-15,1,69.96,63.4,65.99,Elevated,Normal,O3
 2026-12-16,1,57.99,65.3,69.96,Normal,Normal,O3
-2026-12-17,1,55.56,51.1,57.99,Normal,Normal,O3
-2026-12-18,1,61.82,55.3,55.56,Normal,Normal,O3
-2026-12-19,1,63.54,60.3,61.82,Normal,Normal,O3
+2026-12-17,1,53.06,51.1,57.99,Normal,Normal,O3
+2026-12-18,1,61.82,54.0,53.06,Normal,Normal,O3
+2026-12-19,1,63.54,60.4,61.82,Normal,Normal,O3
 2026-12-20,1,43.37,54.8,63.54,Normal,Normal,O3
 2026-12-21,1,51.46,44.2,43.37,Normal,Normal,O3
 2026-12-22,1,44.41,46.6,51.46,Normal,Normal,O3
@@ -713,9 +713,9 @@ date,lead_days,actual_ugm3,model_ugm3,persistence_ugm3,actual_level,model_level,
 2026-12-14,2,65.99,42.6,18.87,Normal,Normal,O3
 2026-12-15,2,69.96,54.7,50.59,Elevated,Normal,O3
 2026-12-16,2,57.99,58.8,65.99,Normal,Normal,O3
-2026-12-17,2,55.56,51.6,69.96,Normal,Normal,O3
+2026-12-17,2,53.06,51.6,69.96,Normal,Normal,O3
 2026-12-18,2,61.82,56.6,57.99,Normal,Normal,O3
-2026-12-19,2,63.54,57.7,55.56,Normal,Normal,O3
-2026-12-20,2,43.37,50.2,61.82,Normal,Normal,O3
-2026-12-21,2,51.46,51.2,63.54,Normal,Normal,O3
+2026-12-19,2,63.54,57.1,53.06,Normal,Normal,O3
+2026-12-20,2,43.37,50.1,61.82,Normal,Normal,O3
+2026-12-21,2,51.46,51.0,63.54,Normal,Normal,O3
 2026-12-22,2,44.41,43.8,43.37,Normal,Normal,O3
