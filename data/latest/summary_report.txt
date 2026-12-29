@@ -1,13 +1,13 @@
-Summary for London, 2026-12-28  (made 2026-12-29 07:39)
+Summary for London, 2026-12-28  (made 2026-12-29 19:05)
 
 pollutant  avg_ugm3  peak_ugm3  peak_hour  sites_reporting  sites_missing  wind_avg_kmh  rain_total_mm  temp_avg_c  mixing_height_m  link_wind  link_rain  link_temp  link_mixing  typical_peak_hour  weekday_vs_weekend_pct  today_percentile  daqi_max  window_days
-      NO2      17.8       73.0         20                4              3          13.0            0.0         9.4              865      -0.60      -0.14      -0.26        -0.69                 19                      12                24      <NA>          365
-    PM2.5       5.1       20.0         16                4              0          13.0            0.0         9.4              865      -0.46      -0.29      -0.16        -0.47                 22                      -3                18      <NA>          365
-     PM10       9.7       24.0         20                4              0          13.0            0.0         9.4              865      -0.47      -0.40       0.02        -0.37                  8                       9                13      <NA>          365
+      NO2      18.6       73.0         20                5              2          13.0            0.0         9.4              865      -0.60      -0.14      -0.26        -0.69                 19                      12                27      <NA>          365
+    PM2.5       5.5       20.0         16                4              0          13.0            0.0         9.4              865      -0.46      -0.29      -0.16        -0.47                 22                      -3                25      <NA>          365
+     PM10      10.2       24.0         20                4              0          13.0            0.0         9.4              865      -0.47      -0.40       0.01        -0.37                  8                       9                16      <NA>          365
        O3      58.6       75.6          6                2              1          13.0            0.0         9.4              865       0.24      -0.14       0.46         0.66                 14                      -2                50      <NA>          365
 
 Panel sites without a full day of data:
-   NO2    BT4, KC1, MY1
+   NO2    KC1, MY1
    PM2.5  none
    PM10   none
    O3     KC1

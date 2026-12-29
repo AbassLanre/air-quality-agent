@@ -1,6 +1,6 @@
 pollutant,lead_days,days_tested,model_error_ugm3,persistence_error_ugm3,level_correct_pct,serious_days,serious_caught,false_serious
 NO2,1,90,3.9,6.3,81,21,14,3
-NO2,2,90,4.6,8.2,76,21,11,2
+NO2,2,90,4.5,8.2,76,21,11,2
 PM2.5,1,90,4.2,4.5,69,18,12,4
 PM2.5,2,90,5.4,6.8,59,18,8,6
 PM10,1,90,5.2,6.2,66,13,8,3
