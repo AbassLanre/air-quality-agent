@@ -1,4 +1,4 @@
-Summary for London, 2026-12-31  (made 2027-01-01 07:35)
+Summary for London, 2026-12-31  (made 2027-01-01 19:01)
 
 pollutant  avg_ugm3  peak_ugm3  peak_hour  sites_reporting  sites_missing  wind_avg_kmh  rain_total_mm  temp_avg_c  mixing_height_m  link_wind  link_rain  link_temp  link_mixing  typical_peak_hour  weekday_vs_weekend_pct  today_percentile  daqi_max  window_days
       NO2      20.2       68.8         21                6              1          15.5            1.6         4.6              915      -0.60      -0.14      -0.26        -0.69                 19                      12                35      <NA>          365
